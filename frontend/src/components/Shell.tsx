@@ -47,7 +47,6 @@ const GROUPS: NavGroup[] = [
     label: 'Люди',
     items: [
       { title: 'Обзор', icon: 'Обзор компании', route: '#/overview' },
-      { title: 'Мой кабинет', icon: 'Кадровый процесс', route: '#/me' },
       { title: 'Мой день', icon: 'Обзор компании', route: '#/my-day' },
       { title: 'Мой путь', icon: 'Кадровый процесс', route: '#/journey' },
       { title: 'Кадры', icon: 'Кадровый процесс', route: '#/employees' },
@@ -140,6 +139,7 @@ export function Shell(props: {
   const hash = (typeof window !== 'undefined' ? window.location.hash : '') || '#/';
   const [me, setMe] = useState<Me | null>(null);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [userHover, setUserHover] = useState(false);
 
   /** Меню строится по списку с сервера: клиент не дублирует правила доступа. */
   const allowedRoutes = me?.screens?.map((s) => s.route);
@@ -359,7 +359,28 @@ export function Shell(props: {
 
         {me && (
           <div className="sb-foot" style={{ flex: 'none' }}>
-            <div className="sb-user">
+            {/*
+              «Мой кабинет» убран из списка пунктов меню: личная страница
+              открывается кликом по своему блоку, как в прототипе. Кнопка
+              «Выйти» остаётся отдельной — вложенный button недопустим,
+              поэтому это два соседних элемента.
+            */}
+            <a
+              className={'sb-user' + (active === 'me' ? ' is-active' : '')}
+              href="#/me"
+              title="Открыть мой кабинет"
+              aria-current={active === 'me' ? 'page' : undefined}
+              onMouseEnter={() => setUserHover(true)}
+              onMouseLeave={() => setUserHover(false)}
+              style={{
+                cursor: 'pointer',
+                borderRadius: 8,
+                padding: 4,
+                margin: -4,
+                background: active === 'me' || userHover ? 'rgba(255, 255, 255, .08)' : undefined,
+                transition: 'background .15s ease'
+              }}
+            >
               <div className="ava ava-sm ava-1">{initials(me.fullName)}</div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ color: '#fff', fontWeight: 600, fontSize: 12.5, lineHeight: 1.3 }}>
@@ -367,7 +388,7 @@ export function Shell(props: {
                 </div>
                 <div style={{ color: 'var(--navy-ink-2)', fontSize: 11.4 }}>{me.role}</div>
               </div>
-            </div>
+            </a>
             <button
               className="btn btn-sm btn-ghost"
               type="button"
