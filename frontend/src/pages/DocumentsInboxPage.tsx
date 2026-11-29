@@ -86,7 +86,7 @@ export function DocumentsInboxPage() {
   return (
     <Shell
       active="documents"
-      crumbs={['Работа', 'Документы']}
+      crumbs={['Работа', 'Входящие и маршруты']}
       actions={
         <>
           <button className="btn btn-sm btn-outline" type="button" onClick={loadInbox}>Обновить</button>
@@ -97,9 +97,9 @@ export function DocumentsInboxPage() {
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
           <div className="micro mb-8">Работа · документооборот</div>
-          <h1 className="t-hero">Документы</h1>
+          <h1 className="t-hero">Входящие и маршруты</h1>
           <div className="t-sm muted mt-8">
-            Входящие и маршруты: документы, которые ждут вашего решения
+            Документы, которые ждут вашего решения; реестр — отдельный экран
           </div>
         </div>
         <div className="spacer" />

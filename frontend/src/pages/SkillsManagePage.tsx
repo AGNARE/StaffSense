@@ -73,7 +73,7 @@ export function SkillsManagePage() {
   return (
     <Shell
       active="skillsManage"
-      crumbs={['Система', 'ИИ-скиллы']}
+      crumbs={['Система', 'Управление каталогом']}
       actions={
         <>
           <a className="btn btn-sm btn-ghost" href="#/skills">← К каталогу</a>

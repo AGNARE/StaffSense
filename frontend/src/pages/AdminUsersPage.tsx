@@ -53,6 +53,8 @@ export function AdminUsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [created, setCreated] = useState<CreatedUser | null>(null);
   const [copied, setCopied] = useState(false);
+  /** Кого собираемся заблокировать: вход закрывается, поэтому спрашиваем. */
+  const [blockTarget, setBlockTarget] = useState<AdminUser | null>(null);
 
   const [ownId, setOwnId] = useState<number | null>(null);
 
@@ -331,7 +333,15 @@ export function AdminUsersPage() {
                           title={isSelf && item.active
                             ? 'Нельзя заблокировать самого себя'
                             : (item.active ? 'Заблокировать вход' : 'Вернуть доступ')}
-                          onClick={() => toggleActive(item)}
+                          onClick={() => {
+                            // Блокировка закрывает человеку вход — подтверждаем.
+                            // Разблокировка ничего не отнимает, ей подтверждение не нужно.
+                            if (item.active) {
+                              setBlockTarget(item);
+                            } else {
+                              toggleActive(item);
+                            }
+                          }}
                         >
                           {item.active ? 'Заблокировать' : 'Разблокировать'}
                         </button>
@@ -447,6 +457,43 @@ export function AdminUsersPage() {
             </div>
           )}
         </div>
+      )}
+
+      {/*
+        Подтверждение блокировки. У «Сбросить пароль» подтверждение было, а
+        блокировка — необратимее: человек теряет вход одним кликом.
+      */}
+      {blockTarget && (
+        <Modal
+          title="Заблокировать пользователя?"
+          subtitle={blockTarget.fullName}
+          onClose={() => setBlockTarget(null)}
+          footer={
+            <>
+              <button
+                className="btn btn-danger"
+                type="button"
+                disabled={busyUserId === blockTarget.userId}
+                onClick={() => {
+                  const target = blockTarget;
+                  setBlockTarget(null);
+                  toggleActive(target);
+                }}
+              >
+                Заблокировать
+              </button>
+              <button className="btn btn-ghost" type="button" onClick={() => setBlockTarget(null)}>
+                Отмена
+              </button>
+            </>
+          }
+        >
+          <div className="t-sm" style={{ lineHeight: 1.6 }}>
+            Вход для <strong>{blockTarget.fullName}</strong> ({blockTarget.email}) будет закрыт.
+            Пока доступ не вернут, сотрудник не сможет войти в систему.
+            Разблокировать можно здесь же — кнопкой «Разблокировать».
+          </div>
+        </Modal>
       )}
 
       {createOpen && (

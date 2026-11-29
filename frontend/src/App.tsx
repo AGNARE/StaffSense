@@ -75,8 +75,7 @@ type Route =
 /**
  * Какой экран из {@code /api/v1/me} открывает маршрут.
  *
- * <p>{@code null} — раздел доступен любому авторизованному: кабинет, «Мой день»,
- * «Мой путь» и обзор — это не разделы с правом, а личные страницы.
+ * <p>{@code null} — раздел доступен любому авторизованному: кабинет и «Мой день».
  *
  * <p>Карта нужна потому, что меню фильтровалось, а страница открывалась по
  * прямому адресу: сотрудник мог набрать {@code #/surveys/builder} и увидеть
@@ -93,7 +92,14 @@ const REQUIRED_SCREEN: Record<Route['name'], string | null> = {
    */
   overview: 'overview',
   myDay: null,
-  journey: null,
+  /**
+   * «Мой путь» — личная страница сотрудника, а не раздел с правом. Но у
+   * управленческих ролей пункта нет с самого начала (сервер выдаёт экран
+   * только EMPLOYEE), поэтому адрес `#/journey` у PM/HR/EXEC/ADMIN был
+   * мёртвым: страница открывалась по прямой ссылке. Теперь маршрут сверяется
+   * с правами, как у остальных разделов.
+   */
+  journey: 'journey',
   risk: 'risk',
   riskDetail: 'risk',
   model: 'risk',
@@ -283,7 +289,10 @@ export function App() {
     case 'hrDesk':
       return <HrDeskPage />;
     case 'surveyBuilder':
-      return <SurveyBuilderPage />;
+      // Ключ по адресу: выбор другого черновика в том же разделе
+      // (`#/surveys/builder/12` → `…/15`) должен перечитать форму, а не
+      // оставить введённое от предыдущего опроса.
+      return <SurveyBuilderPage key={window.location.hash} />;
     case 'portalManage':
       return <PortalManagePage />;
     case 'skillCard':

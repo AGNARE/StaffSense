@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Shell } from '../components/Shell';
 import { Modal } from '../components/Modal';
 import { api } from '../api';
+import { loadMe } from '../access';
+import { takeSurveyIntent } from '../intent';
 import type { SurveyForm, SurveyItem, SurveyResults } from '../types';
 import { formatDate, formatNumber } from '../format';
 
@@ -40,6 +42,24 @@ export function SurveysPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [role, setRole] = useState<string | null>(null);
+  /**
+   * Опрос, на который нажали «Пройти» на другом экране.
+   *
+   * <p>Отдельного адреса {@code #/surveys/{id}} пока нет (маршрут-разбор живёт
+   * в {@code App.tsx}), поэтому кабинет, «Мой день» и «Обзор» передают
+   * идентификатор намерением, а список открывает этот опрос модальным окном
+   * сразу при монтировании — без повторного поиска строки.
+   */
+  const [pendingId] = useState<number | null>(() => takeSurveyIntent());
+
+  useEffect(() => {
+    // Роль нужна, чтобы не показывать сотруднику кнопку «Результаты»:
+    // сервер отвечает на неё 403 (hasAnyRole ADMIN/HR/EXEC/PM).
+    loadMe().then((me) => setRole(me.role)).catch(() => setRole(null));
+  }, []);
+
+  const canSeeResults = role !== null && RESULTS_ROLES.includes(role);
 
   const load = () => {
     setLoading(true);
@@ -57,6 +77,22 @@ export function SurveysPage() {
     setError(null);
     api.survey(id).then(setForm).catch((e: Error) => setError(e.message));
   };
+
+  useEffect(() => {
+    if (pendingId === null) {
+      return;
+    }
+    let alive = true;
+    setError(null);
+    api.survey(pendingId)
+      .then((loaded) => { if (alive) setForm(loaded); })
+      .catch((e: Error) => {
+        if (alive) {
+          setError('Не удалось открыть опрос: ' + e.message);
+        }
+      });
+    return () => { alive = false; };
+  }, [pendingId]);
 
   const openResults = (id: number) => {
     setNotice(null);
@@ -119,7 +155,7 @@ export function SurveysPage() {
                   <td className="num">{item.responseCount}</td>
                   <td>
                     <span className={'badge ' + (STATUS_BADGE[item.status] ?? 'badge-neutral')}>
-                      {item.status}
+                      {STATUS_TITLE[item.status] ?? item.status}
                     </span>
                   </td>
                   <td className="t-actions">
@@ -127,15 +163,21 @@ export function SurveysPage() {
                       <button
                         className="btn btn-sm btn-outline"
                         type="button"
-                        disabled={!item.canTake}
-                        title={item.alreadyTaken ? 'Вы уже прошли этот опрос' : undefined}
+                        disabled={!item.canTake || item.questionCount === 0}
+                        title={
+                          item.alreadyTaken
+                            ? 'Вы уже прошли этот опрос'
+                            : (item.questionCount === 0 ? 'В опросе нет вопросов — проходить нечего' : undefined)
+                        }
                         onClick={() => openForm(item.id)}
                       >
-                        {item.alreadyTaken ? 'Пройден' : 'Пройти'}
+                        {item.alreadyTaken ? 'Пройден' : (item.questionCount === 0 ? 'Нет вопросов' : 'Пройти')}
                       </button>
-                      <button className="btn btn-sm btn-ghost" type="button" onClick={() => openResults(item.id)}>
-                        Результаты
-                      </button>
+                      {canSeeResults && (
+                        <button className="btn btn-sm btn-ghost" type="button" onClick={() => openResults(item.id)}>
+                          Результаты
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -186,7 +228,7 @@ function SurveyFormModal(props: {
           <button
             className="btn btn-sm btn-primary"
             type="button"
-            disabled={busy || !form.canTake}
+            disabled={busy || !form.canTake || form.questions.length === 0}
             onClick={() => {
               setBusy(true);
               api.submitSurvey(form.id, answers)
@@ -201,6 +243,12 @@ function SurveyFormModal(props: {
         </>
       }
     >
+      {form.questions.length === 0 && (
+        <div className="t-sm muted">
+          В этом опросе нет ни одного вопроса — отвечать нечего. Сообщите об этом HR:
+          опрос, скорее всего, не заполнен до конца.
+        </div>
+      )}
       {form.questions.map((question, index) => (
         <div key={question.id} style={{ marginBottom: 18 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>

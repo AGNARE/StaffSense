@@ -140,6 +140,10 @@ export function MyDayPage() {
     (survey) => survey.status === 'ACTIVE' && survey.canTake && !survey.alreadyTaken);
 
   const shownMeetings = scope === 'today' ? todaysMeetings : weekMeetings;
+  /** Ссылка на историю — только если экран «Мой путь» выдан роли. */
+  const canOpenJourney = me?.screens?.some((screen) => screen.id === 'journey') ?? false;
+  /** «Отпуска» есть у сотрудника и кадровой службы; остальным кнопка не нужна. */
+  const canOpenVacations = me?.screens?.some((screen) => screen.id === 'vacations') ?? false;
 
   return (
     <Shell
@@ -148,6 +152,7 @@ export function MyDayPage() {
       actions={
         <>
           <a className="btn btn-sm btn-ghost" href="#/me">Мой кабинет</a>
+          {canOpenJourney && <a className="btn btn-sm btn-ghost" href="#/journey">Мой путь</a>}
           <button
             className="btn btn-sm btn-outline"
             type="button"
@@ -162,8 +167,13 @@ export function MyDayPage() {
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
           <div className="micro mb-8">{longToday(now)}</div>
-          <h1 className="t-hero">{greeting(now, me?.fullName ?? null)}</h1>
-          <div className="t-sm muted mt-8">{summaryLine(todaysMeetings, memosInWork, pendingSurveys)}</div>
+          <h1 className="t-hero">Мой день</h1>
+          <div className="t-sm muted mt-8">
+            {greeting(now, me?.fullName ?? null)} · {summaryLine(todaysMeetings, memosInWork, pendingSurveys)}
+          </div>
+          <div className="t-xs muted mt-4">
+            Вспомогательный экран: только сегодняшнее. Задачи, опросы и онбординг — в «Моём кабинете».
+          </div>
         </div>
       </div>
 
@@ -176,21 +186,16 @@ export function MyDayPage() {
         </div>
       )}
 
-      <div className="grid g4">
+      {/*
+        Только то, чего нет на главном экране: встречи на сегодня и остаток
+        отпуска. Опросы и записки раньше дублировали KPI кабинета — их числа
+        остались в подзаголовке, а списки живут там, где ими действуют.
+      */}
+      <div className="grid g2">
         <div className="kpi">
           <div className="kpi-top"><span className="kpi-label">Встречи 1:1 сегодня</span></div>
           <div className="kpi-val">{todaysMeetings === null ? '—' : todaysMeetings.length}</div>
           <div className="kpi-foot"><span>{todaysMeetings === null ? 'нет данных' : 'по расписанию'}</span></div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-top"><span className="kpi-label">Записки в работе</span></div>
-          <div className="kpi-val">{memosInWork === null ? '—' : memosInWork.length}</div>
-          <div className="kpi-foot"><span>{memosInWork === null ? 'нет данных' : 'ждут решения'}</span></div>
-        </div>
-        <div className="kpi">
-          <div className="kpi-top"><span className="kpi-label">Опросы к прохождению</span></div>
-          <div className="kpi-val">{pendingSurveys === null ? '—' : pendingSurveys.length}</div>
-          <div className="kpi-foot"><span>{pendingSurveys === null ? 'нет данных' : 'активные, не пройдены'}</span></div>
         </div>
         <div className="kpi">
           <div className="kpi-top"><span className="kpi-label">Остаток отпуска</span></div>
@@ -325,33 +330,6 @@ export function MyDayPage() {
         <div className="grid" style={{ gap: 14 }}>
           <div className="card">
             <div className="card-hd">
-              <h2 className="t-h3">Опросы ко мне</h2>
-              <div className="spacer" />
-              <span className="badge badge-neutral">{pendingSurveys === null ? '—' : pendingSurveys.length}</span>
-            </div>
-            <div className="card-bd">
-              {pendingSurveys === null && <div className="t-sm muted">нет данных</div>}
-              {pendingSurveys?.length === 0 && (
-                <div className="t-sm muted">Активных опросов, которые вы ещё не прошли, нет</div>
-              )}
-              {pendingSurveys && pendingSurveys.length > 0 && (
-                <div className="col gap-10">
-                  {pendingSurveys.map((survey) => (
-                    <a key={survey.id} href="#/surveys" className="col" style={{ gap: 2 }}>
-                      <span className="t-sm strong">{survey.title}</span>
-                      <span className="t-xs muted">
-                        {survey.endDate ? 'до ' + formatDate(survey.endDate) : 'без срока'}
-                        {survey.anonymous ? ' · анонимный' : ''}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-hd">
               <h2 className="t-h3">Отпуск</h2>
               <div className="spacer" />
               <span className="t-xs muted">{balance === null ? 'нет данных' : balance.year}</span>
@@ -395,6 +373,16 @@ export function MyDayPage() {
                 <div className="t-xs muted mt-8">
                   Использовано в этом году: {formatNumber(balance.usedDays, 1)} дн.
                 </div>
+              )}
+              {canOpenVacations && (
+                <>
+                  <a className="btn btn-sm btn-outline mt-8" href="#/vacations">
+                    Запросить отпуск
+                  </a>
+                  <div className="t-xs muted mt-8">
+                    Даты и отправка заявки — на экране «Отпуска»: там же видно остаток.
+                  </div>
+                </>
               )}
             </div>
           </div>

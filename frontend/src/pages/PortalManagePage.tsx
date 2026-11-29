@@ -147,7 +147,7 @@ export function PortalManagePage() {
   return (
     <Shell
       active="portalManage"
-      crumbs={['Администрирование', 'Управление порталом']}
+      crumbs={['Люди', 'Управление порталом']}
       actions={
         <>
           <a className="btn btn-sm btn-ghost" href="#/onboarding">Открыть портал</a>

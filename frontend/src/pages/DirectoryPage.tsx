@@ -62,7 +62,7 @@ export function DirectoryPage() {
   return (
     <Shell
       active="directory"
-      crumbs={['Портал', 'Справочник']}
+      crumbs={['Люди', 'Справочник']}
       actions={
         <>
           <a className="btn btn-sm btn-ghost" href="#/onboarding">Портал</a>

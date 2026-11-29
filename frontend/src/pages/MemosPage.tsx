@@ -2,8 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Shell } from '../components/Shell';
 import { api } from '../api';
-import type { Memo, MemoStatus, MemoType } from '../types';
+import { loadMe } from '../access';
+import { takeMemoIntent } from '../intent';
+import type { MemoIntent } from '../intent';
+import type { EmployeeItem, Memo, MemoStatus, MemoType } from '../types';
 import { formatDate } from '../format';
+
+/** Кто вправе оформить записку за другого: руководитель и кадровая служба. */
+const CREATE_FOR_OTHERS = ['ADMIN', 'HR', 'PM'];
 
 const STATUS_BADGE: Record<MemoStatus, string> = {
   DRAFT: 'badge-neutral',
@@ -39,6 +45,50 @@ export function MemosPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [onlyPending, setOnlyPending] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
+  const [roleReady, setRoleReady] = useState(false);
+  const [employees, setEmployees] = useState<EmployeeItem[]>([]);
+  const [employeesLoading, setEmployeesLoading] = useState(false);
+  /** Намерение с другого экрана: «открой форму записки на этого человека». */
+  const [intent] = useState<MemoIntent | null>(() => takeMemoIntent());
+  const intentHandled = useRef(false);
+
+  const canChooseEmployee = role !== null && CREATE_FOR_OTHERS.includes(role);
+
+  useEffect(() => {
+    let alive = true;
+    loadMe()
+      .then((me) => { if (alive) setRole(me.role); })
+      .catch(() => { if (alive) setRole(null); })
+      .finally(() => { if (alive) setRoleReady(true); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!canChooseEmployee) {
+      return;
+    }
+    let alive = true;
+    setEmployeesLoading(true);
+    // Список тот же, что у каталога сотрудников: руководителю сервер отдаёт
+    // только его команду, кадровой службе и администратору — всех.
+    api.employees({ page: 0, size: 200, search: '', department: '' })
+      .then((page) => { if (alive) setEmployees(page.content.filter((employee) => employee.active)); })
+      .catch(() => { if (alive) setEmployees([]); })
+      .finally(() => { if (alive) setEmployeesLoading(false); });
+    return () => { alive = false; };
+  }, [canChooseEmployee]);
+
+  useEffect(() => {
+    // Намерение пришло, а оформить запись за другого роль не вправе: честно
+    // объясняем это, а не создаём молча записку на самого пользователя.
+    if (!roleReady || !intent || canChooseEmployee || intentHandled.current) {
+      return;
+    }
+    intentHandled.current = true;
+    setNotice('Записку за сотрудника оформляет его руководитель или кадровая служба. '
+      + 'Здесь можно оформить записку на себя.');
+  }, [roleReady, intent, canChooseEmployee]);
 
   const load = () => {
     setLoading(true);
@@ -67,7 +117,15 @@ export function MemosPage() {
       actions={
         <>
           <button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>
-          <MemosForm onCreated={load} onError={setError} onNotice={setNotice} />
+          <MemosForm
+            intent={intent}
+            canChooseEmployee={canChooseEmployee}
+            employees={employees}
+            employeesLoading={employeesLoading}
+            onCreated={load}
+            onError={setError}
+            onNotice={setNotice}
+          />
         </>
       }
     >
@@ -211,19 +269,44 @@ function MemoRow(props: { memo: Memo; onAction: (memo: Memo, action: string, rea
   );
 }
 
-/** Форма создания записки: тип, период, причина. */
+/** Форма создания записки: на кого, тип, период, причина. */
 function MemosForm(props: {
+  intent: MemoIntent | null;
+  canChooseEmployee: boolean;
+  employees: EmployeeItem[];
+  employeesLoading: boolean;
   onCreated: () => void;
   onError: (message: string) => void;
   onNotice: (message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<MemoType>('VACATION');
+  const [employeeId, setEmployeeId] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const intentApplied = useRef(false);
+
+  /**
+   * Намерение с карточки риска: открыть форму сразу и подставить сотрудника.
+   *
+   * <p>Роль приходит запросом, поэтому применяем намерение тогда, когда права
+   * уже известны: иначе форма открылась бы без поля «сотрудник» и записка
+   * ушла бы на автора вместо выбранного человека.
+   */
+  useEffect(() => {
+    if (!props.intent || !props.canChooseEmployee || intentApplied.current) {
+      return;
+    }
+    intentApplied.current = true;
+    setEmployeeId(String(props.intent.employeeId));
+    if (props.intent.type) {
+      setType(props.intent.type);
+    }
+    setOpen(true);
+  }, [props.intent, props.canChooseEmployee]);
 
   // Escape закрывает панель так же, как кнопка «Отмена»: форма — модальное
   // окно, и клавиатурный выход из него ожидаем. Фокус на карточке нужен,
@@ -287,6 +370,31 @@ function MemosForm(props: {
       >
         <div className="t-h3 mb-8">Новая записка</div>
         <div style={{ display: 'grid', gap: 8 }}>
+          {props.canChooseEmployee && (
+            <label className="field">
+              <span className="field-label">Сотрудник</span>
+              <select
+                className="input"
+                aria-label="Сотрудник"
+                value={employeeId}
+                onChange={(event) => setEmployeeId(event.target.value)}
+              >
+                <option value="">На себя</option>
+                {props.employees.map((employee) => (
+                  <option key={employee.userId} value={employee.userId}>
+                    {employee.fullName}{employee.department ? ' · ' + employee.department : ''}
+                  </option>
+                ))}
+              </select>
+              <span className="field-hint">
+                {props.employeesLoading
+                  ? 'Загрузка списка сотрудников…'
+                  : (props.employees.length === 0
+                    ? 'Список сотрудников недоступен — записка будет оформлена на вас'
+                    : 'Записка уйдёт на визу руководителя этого сотрудника')}
+              </span>
+            </label>
+          )}
           <select className="input" value={type} onChange={(event) => setType(event.target.value as MemoType)}>
             {Object.entries(TYPE_TITLE).map(([value, title]) => (
               <option key={value} value={value}>{title}</option>
@@ -336,12 +444,19 @@ function MemosForm(props: {
                   return;
                 }
                 setBusy(true);
-                api.createMemo({ type, startDate: start, endDate: end, reason: reason || undefined })
-                  .then(() => {
-                    props.onNotice('Записка создана и отправлена на согласование');
+                api.createMemo({
+                  type,
+                  startDate: start,
+                  endDate: end,
+                  reason: reason || undefined,
+                  employeeId: employeeId ? Number(employeeId) : null
+                })
+                  .then((created) => {
+                    props.onNotice('Записка на ' + created.employeeName
+                      + ' создана и отправлена на согласование');
                     props.onCreated();
                     setOpen(false);
-                    setStart(''); setEnd(''); setReason('');
+                    setStart(''); setEnd(''); setReason(''); setEmployeeId('');
                   })
                   .catch((e: Error) => props.onError(e.message))
                   .finally(() => setBusy(false));

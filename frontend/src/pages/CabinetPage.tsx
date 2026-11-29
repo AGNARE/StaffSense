@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Shell } from '../components/Shell';
 import { api } from '../api';
+import { rememberSurveyIntent } from '../intent';
 import type { Checklist, Memo, SurveyItem } from '../types';
 import type { Me } from '../api';
 
 
 /**
- * «Мой кабинет» — стартовая страница сотрудника.
+ * «Мой кабинет» — главный личный экран сотрудника.
  *
  * Собирается из уже существующих API, которые для роли EMPLOYEE отдают
  * только его собственные данные: опросы, записки, прогресс онбординга.
  * Своего эндпоинта не заводим — иначе сервер повторял бы выборки и правила,
  * которые уже есть в модулях.
+ *
+ * <p>Личных экранов три, и главный — этот: здесь числа и то, чего от человека
+ * ждут. «Мой день» показывает только сегодняшнее (расписание, остаток
+ * отпуска), «Мой путь» — историю встреч и записок. Раньше все три показывали
+ * один и тот же набор KPI и было непонятно, какой из них «мой».
  */
 export function CabinetPage() {
   const [me, setMe] = useState<Me | null>(null);
@@ -27,16 +33,39 @@ export function CabinetPage() {
   }, []);
 
   const pendingSurveys = surveys.filter((s) => !s.alreadyTaken && s.status === 'ACTIVE');
-  const myMemos = memos.slice(0, 5);
+  /**
+   * Список записок переехал в «Мой путь» (история) и «Мой день» (что в работе).
+   * На главном экране остаётся счётчик: он отвечает «сколько у меня», а не
+   * повторяет чужой экран целиком.
+   */
+  const memosInWork = memos.filter(
+    (memo) => memo.status === 'DRAFT' || memo.status === 'PENDING_PM' || memo.status === 'PENDING_HR');
+  /** «Мой путь» есть не у всех ролей: ссылку показываем по списку экранов. */
+  const canOpenJourney = me?.screens?.some((screen) => screen.id === 'journey') ?? false;
 
   return (
-    <Shell active="me" crumbs={['Люди', 'Мой кабинет']}>
+    <Shell
+      active="me"
+      crumbs={['Люди', 'Мой кабинет']}
+      actions={
+        <>
+          <a className="btn btn-sm btn-outline" href="#/my-day">Мой день →</a>
+          {canOpenJourney && <a className="btn btn-sm btn-ghost" href="#/journey">Мой путь →</a>}
+        </>
+      }
+    >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Личный кабинет</div>
-          <h1 className="t-hero">{me ? me.fullName : 'Мой кабинет'}</h1>
+          <div className="micro mb-8">Личный кабинет · сотрудник</div>
+          <h1 className="t-hero">Мой кабинет</h1>
           <div className="t-sm muted mt-8">
-            {me ? [me.position, me.department].filter(Boolean).join(' · ') : 'загрузка…'}
+            {me
+              ? [me.fullName, me.position, me.department].filter(Boolean).join(' · ')
+              : 'загрузка…'}
+          </div>
+          <div className="t-xs muted mt-4">
+            Главный экран: что от вас ждут. Расписание и отпуск — в «Моём дне»,
+            история встреч и записок — в «Моём пути».
           </div>
         </div>
         <div className="spacer" />
@@ -52,7 +81,7 @@ export function CabinetPage() {
         <div className="kpi">
           <div className="kpi-top"><span className="kpi-label">Мои записки</span></div>
           <div className="kpi-val">{memos.length}</div>
-          <div className="kpi-foot"><span>за всё время</span></div>
+          <div className="kpi-foot"><span>за всё время · в работе {memosInWork.length}</span></div>
         </div>
         <div className="kpi">
           <div className="kpi-top"><span className="kpi-label">Онбординг</span></div>
@@ -85,7 +114,25 @@ export function CabinetPage() {
                     <td><span className="t-main">{survey.title}</span></td>
                     <td><span className="badge badge-warn">не пройден</span></td>
                     <td className="t-actions">
-                      <a className="btn btn-sm btn-primary" href="#/surveys">Пройти</a>
+                      {/*
+                        «Пройти» открывает сам опрос, а не общий список:
+                        исследование передаётся странице опросов намерением.
+                        Опрос без вопросов проходить нечего — вместо кнопки
+                        честная подпись, иначе человек попадал в пустое окно.
+                      */}
+                      {survey.questionCount === 0 ? (
+                        <span className="t-xs muted" title="В опросе нет ни одного вопроса">
+                          Нет вопросов
+                        </span>
+                      ) : (
+                        <a
+                          className="btn btn-sm btn-primary"
+                          href="#/surveys"
+                          onClick={() => rememberSurveyIntent(survey.id)}
+                        >
+                          Пройти
+                        </a>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -95,20 +142,6 @@ export function CabinetPage() {
         </div>
 
         <div className="grid" style={{ gap: 14 }}>
-          <div className="card card-flush">
-            <div className="card-hd"><h2 className="t-h3">Мои записки</h2></div>
-            <div className="card-bd">
-              {myMemos.length === 0 && <div className="t-sm muted">Записок нет</div>}
-              {myMemos.map((memo) => (
-                <div key={memo.id} className="row" style={{ justifyContent: 'space-between', padding: '6px 0' }}>
-                  <span className="truncate t-sm" style={{ maxWidth: 170 }}>{memo.typeTitle ?? 'Записка'}</span>
-                  <span className="badge badge-neutral">{memo.statusTitle}</span>
-                </div>
-              ))}
-              <a className="btn btn-sm btn-outline mt-8" href="#/memos">Открыть раздел</a>
-            </div>
-          </div>
-
           <div className="card card-flush">
             <div className="card-hd"><h2 className="t-h3">Онбординг</h2></div>
             <div className="card-bd">
@@ -124,6 +157,20 @@ export function CabinetPage() {
                 </>
               ) : <span className="t-sm muted">нет данных</span>}
               <a className="btn btn-sm btn-outline mt-8" href="#/onboarding">Портал →</a>
+            </div>
+          </div>
+
+          <div className="card card-flush">
+            <div className="card-hd"><h2 className="t-h3">Записки</h2></div>
+            <div className="card-bd">
+              <div className="kv">
+                <span className="k">В работе</span>
+                <span className="v num">{memosInWork.length}</span>
+              </div>
+              <div className="t-xs muted mt-8">
+                Ждут решения руководителя или HR. История — в «Моём пути».
+              </div>
+              <a className="btn btn-sm btn-outline mt-8" href="#/memos">Открыть раздел →</a>
             </div>
           </div>
         </div>

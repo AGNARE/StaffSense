@@ -21,6 +21,8 @@ export function OnboardingPage() {
   const [section, setSection] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  /** Счётчик перезагрузки: «Обновить» перечитывает статьи и чек-лист. */
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     Promise.all([api.onboardingSections(), api.onboardingChecklist()])
@@ -30,7 +32,7 @@ export function OnboardingPage() {
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     setLoading(true);
@@ -38,7 +40,7 @@ export function OnboardingPage() {
       .then(setArticles)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [section]);
+  }, [section, reloadKey]);
 
   const openArticle = (id: number) => {
     setError(null);
@@ -55,12 +57,20 @@ export function OnboardingPage() {
     <Shell
       active="onboarding"
       crumbs={['Люди', 'Портал онбординга']}
-      actions={<button className="btn btn-sm btn-outline" type="button" onClick={() => setSection(section)}>Обновить</button>}
+      actions={
+        <button
+          className="btn btn-sm btn-outline"
+          type="button"
+          onClick={() => setReloadKey((key) => key + 1)}
+        >
+          Обновить
+        </button>
+      }
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Модуль B · портал новичка</div>
-          <h1 className="t-hero">Онбординг</h1>
+          <div className="micro mb-8">Люди · портал новичка</div>
+          <h1 className="t-hero">Портал онбординга</h1>
           <div className="t-sm muted mt-8">
             Справочник компании и чек-лист первых недель
           </div>

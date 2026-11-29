@@ -133,7 +133,7 @@ export function TimesheetPage() {
   return (
     <Shell
       active={TIMESHEET_SCREEN}
-      crumbs={['Процессы', 'Отсутствия и табель']}
+      crumbs={['Люди', 'Табель']}
       actions={
         <>
           <button className="btn btn-sm btn-outline" type="button" onClick={load} disabled={loading}>
@@ -145,8 +145,8 @@ export function TimesheetPage() {
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Модуль 1 · процесс</div>
-          <h1 className="t-hero">Отсутствия и табель</h1>
+          <div className="micro mb-8">Люди · отсутствия и табель</div>
+          <h1 className="t-hero">Табель</h1>
           <div className="t-sm muted mt-8">
             {loading && !data
               ? 'Загрузка…'

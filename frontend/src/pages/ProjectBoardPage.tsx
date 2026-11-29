@@ -84,10 +84,21 @@ export function ProjectBoardPage({ projectId }: { projectId: number }) {
   }, [projectId]);
 
   useEffect(() => {
-    loadMe().then(setMe).catch(() => setMe(null));
-    api.employees({ page: 0, size: 200, search: '', department: '' })
-      .then((page) => setEmployees(page.content))
-      .catch(() => setEmployees([]));
+    loadMe()
+      .then((profile) => {
+        setMe(profile);
+        /*
+          Каталог сотрудников нужен только форме задачи и проверке «моя команда»
+          у PM. Сотруднику и HR `/api/v1/employees` закрыт, и безусловный запрос
+          давал 403 в консоли на каждой доске — хотя форме его и не показывали.
+        */
+        if (profile.role === 'ADMIN' || profile.role === 'PM') {
+          api.employees({ page: 0, size: 200, search: '', department: '' })
+            .then((page) => setEmployees(page.content))
+            .catch(() => setEmployees([]));
+        }
+      })
+      .catch(() => setMe(null));
   }, []);
 
   /**

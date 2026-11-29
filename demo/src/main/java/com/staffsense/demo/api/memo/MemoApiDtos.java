@@ -55,7 +55,17 @@ public final class MemoApiDtos {
             LocalDate endDate,
 
             @jakarta.validation.constraints.Size(max = 1000, message = "Причина слишком длинная")
-            String reason
+            String reason,
+
+            /**
+             * На кого оформляется записка. {@code null} — на себя: так работали
+             * прежние клиенты и серверные формы, и это поведение сохранено.
+             *
+             * <p>Оформить записку за другого человека может только HR/ADMIN
+             * (на любого) и руководитель (на сотрудника своей команды) —
+             * правило проверяет {@code MemoApiController}, права роли не меняются.
+             */
+            Long employeeId
     ) {
 
         /**

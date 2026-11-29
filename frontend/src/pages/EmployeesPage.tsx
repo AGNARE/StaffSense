@@ -33,10 +33,12 @@ export function EmployeesPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [opened, setOpened] = useState<EmployeeDetail | null>(null);
+  /** Счётчик перезагрузки: «Обновить» перечитывает данные, а не перерисовывает. */
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     api.departments().then((data) => setDepartments(data.items)).catch(() => setDepartments([]));
-  }, []);
+  }, [reloadKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +61,7 @@ export function EmployeesPage() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [page, search, department]);
+  }, [page, search, department, reloadKey]);
 
   const openProfile = (item: EmployeeItem) => {
     setOpened({ ...item, weeklyCapacityHours: null, risk: null });
@@ -69,10 +71,14 @@ export function EmployeesPage() {
   return (
     <Shell
       active="employees"
-      crumbs={['Кадровый процесс', 'Каталог сотрудников']}
+      crumbs={['Люди', 'Сотрудники']}
       actions={
         <>
-          <button className="btn btn-sm btn-outline" type="button" onClick={() => setPage((p) => p)}>
+          <button
+            className="btn btn-sm btn-outline"
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+          >
             Обновить
           </button>
           <a className="btn btn-sm btn-ghost" href="/employees">Старый интерфейс</a>
@@ -81,10 +87,11 @@ export function EmployeesPage() {
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Кадровый процесс · каталог</div>
+          <div className="micro mb-8">Люди · кадровый учёт</div>
           <h1 className="t-hero">Сотрудники</h1>
           <div className="t-sm muted mt-8">
-            Каталог активных сотрудников · поиск и фильтр работают на сервере
+            Каталог для кадрового учёта: поиск и фильтр работают на сервере.
+            Контакты и дни рождения — в <a href="#/directory">«Справочнике»</a>.
           </div>
         </div>
         <div className="spacer" />

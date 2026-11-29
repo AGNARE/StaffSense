@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Shell } from '../components/Shell';
+import { api } from '../api';
+import type { SurveyItem } from '../types';
 import { contentApi } from '../content-api';
 import type { QuestionType, SurveyDetail, SurveySaveRequest } from '../content-api';
 
@@ -115,6 +117,18 @@ export function SurveyBuilderPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /**
+   * Сохранённые опросы — точка входа в правку конкретного черновика.
+   *
+   * <p>Маршрут `#/surveys/builder/{id}` существовал, но попасть на него было
+   * нечем: из меню открывался только новый опрос. Теперь здесь селектор,
+   * который ведёт на тот же экран с идентификатором.
+   */
+  const [library, setLibrary] = useState<SurveyItem[]>([]);
+
+  useEffect(() => {
+    api.surveys().then(setLibrary).catch(() => setLibrary([]));
+  }, []);
 
   const readOnly = status !== 'DRAFT';
 
@@ -312,7 +326,7 @@ export function SurveyBuilderPage() {
   return (
     <Shell
       active="surveyBuilder"
-      crumbs={['Опросы', 'Конструктор опроса']}
+      crumbs={['Люди', 'Конструктор опросов']}
       actions={
         <>
           <a className="btn btn-sm btn-ghost" href="#/surveys">К списку опросов</a>
@@ -327,8 +341,8 @@ export function SurveyBuilderPage() {
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Опросы · создание</div>
-          <h1 className="t-hero">Конструктор опроса</h1>
+          <div className="micro mb-8">Люди · опросы</div>
+          <h1 className="t-hero">Конструктор опросов</h1>
           <div className="t-sm muted mt-8">
             {readOnly
               ? 'Опубликованный опрос не редактируется — вопросы связаны с ответами'
@@ -342,6 +356,28 @@ export function SurveyBuilderPage() {
         </div>
         <div className="spacer" />
         {anonymous && <span className="badge badge-ok badge-lg">анонимно</span>}
+        <label className="field" style={{ width: 280 }}>
+          <span className="field-label">Открыть сохранённый опрос</span>
+          <select
+            className="select"
+            value={surveyId ?? ''}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (next) {
+                window.location.hash = '#/surveys/builder/' + next;
+              } else {
+                window.location.hash = '#/surveys/builder';
+              }
+            }}
+          >
+            <option value="">Новый опрос</option>
+            {library.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title} · {item.statusTitle}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {error && <div className="card card-bd" style={{ color: 'var(--danger)' }}>{error}</div>}

@@ -60,7 +60,7 @@ export function HrDeskPage() {
   return (
     <Shell
       active={HR_DESK_SCREEN}
-      crumbs={['Кадры', 'Пульт HR']}
+      crumbs={['Люди', 'Пульт HR']}
       actions={
         <>
           <input
@@ -79,8 +79,8 @@ export function HrDeskPage() {
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Модуль 1 · кадровый процесс</div>
-          <h1 className="t-hero">Люди и процессы</h1>
+          <div className="micro mb-8">Люди · процессы</div>
+          <h1 className="t-hero">Пульт HR</h1>
           <div className="t-sm muted mt-8">
             {loading && !desk
               ? 'Загрузка…'
@@ -88,6 +88,7 @@ export function HrDeskPage() {
                 ? `${headcount.total} в штате · ${headcount.employees} сотрудников · ${probation?.total ?? 0} на испытательном сроке`
                 : '—'}
           </div>
+          <div className="t-xs muted mt-4">Люди и процессы: сигналы, которые требуют решения сегодня</div>
         </div>
         <div className="spacer" />
         <div className="row gap-8">

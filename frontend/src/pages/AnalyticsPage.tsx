@@ -71,7 +71,7 @@ export function AnalyticsPage() {
   return (
     <Shell
       active={ANALYTICS_SCREEN}
-      crumbs={['Аналитика', 'Нагрузка и KPI']}
+      crumbs={['Работа', 'Аналитика']}
       actions={
         <>
           <a className="btn btn-sm btn-outline" href="#/analytics/workload">График нагрузки</a>
@@ -89,6 +89,11 @@ export function AnalyticsPage() {
             {loading
               ? 'Загрузка…'
               : `данные на ${formatShortDateTime(summary?.generatedAt)}`}
+          </div>
+          <div className="t-xs muted mt-4">
+            Метрики: нагрузка и KPI по сотрудникам и отделам.
+            Риск компании — в <a href="#/exec">«Сводке для руководства»</a>,
+            ежедневные задачи — в <a href="#/overview">«Обзоре»</a>.
           </div>
         </div>
       </div>

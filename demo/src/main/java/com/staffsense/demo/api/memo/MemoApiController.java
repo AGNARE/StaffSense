@@ -6,6 +6,7 @@ import com.staffsense.demo.model.ServiceMemo;
 import com.staffsense.demo.model.User;
 import com.staffsense.demo.repository.UserRepository;
 import com.staffsense.demo.service.ServiceMemoService;
+import com.staffsense.demo.service.TeamAccessService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,10 +37,13 @@ public class MemoApiController {
 
     private final ServiceMemoService memoService;
     private final UserRepository userRepository;
+    private final TeamAccessService teamAccessService;
 
-    public MemoApiController(ServiceMemoService memoService, UserRepository userRepository) {
+    public MemoApiController(ServiceMemoService memoService, UserRepository userRepository,
+                             TeamAccessService teamAccessService) {
         this.memoService = memoService;
         this.userRepository = userRepository;
+        this.teamAccessService = teamAccessService;
     }
 
     /** Записки, видимые текущему пользователю (свои или на согласовании). */
@@ -88,8 +92,9 @@ public class MemoApiController {
     public MemoApiDtos.Memo create(@Valid @RequestBody MemoApiDtos.CreateRequest request,
                                    Authentication auth) {
         User actor = currentUser(auth);
+        User owner = resolveOwner(actor, request.employeeId());
         ServiceMemo memo = memoService.submit(
-                actor, request.type(), request.startDate(), request.endDate(), request.reason());
+                actor, owner, request.type(), request.startDate(), request.endDate(), request.reason());
         return toDto(memo, actor);
     }
 
@@ -128,6 +133,36 @@ public class MemoApiController {
     }
 
     // ── вспомогательное ──────────────────────────────────────────────────
+
+    /**
+     * На кого оформляется записка.
+     *
+     * <p>{@code null} или собственный id — на себя: это прежнее поведение,
+     * доступное любой роли. Чужой сотрудник — только через проверку прав:
+     * кадровая служба оформляет на любого, руководитель — на свою команду,
+     * остальным отказано. Правило повторяет {@link #canView}: кто видит
+     * записку человека, тот и вправе её оформить от его имени.
+     */
+    private User resolveOwner(User actor, Long employeeId) {
+        if (employeeId == null || employeeId.equals(actor.getId())) {
+            return actor;
+        }
+        User employee = userRepository.findById(employeeId)
+                .orElseThrow(() -> new com.staffsense.demo.exception.ResourceNotFoundException(
+                        "Сотрудник не найден"));
+
+        boolean staff = actor.getRole() == Role.ADMIN || actor.getRole() == Role.HR;
+        if (staff) {
+            return employee;
+        }
+        boolean managerOfTeam = actor.getRole() == Role.PM
+                && teamAccessService.isEmployeeInTeamOf(actor, employee);
+        if (managerOfTeam) {
+            return employee;
+        }
+        throw new org.springframework.security.access.AccessDeniedException(
+                "Оформить записку за другого сотрудника может его руководитель или кадровая служба");
+    }
 
     private User currentUser(Authentication auth) {
         if (auth == null) {

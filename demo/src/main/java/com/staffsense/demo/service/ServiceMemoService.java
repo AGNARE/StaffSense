@@ -44,10 +44,30 @@ public class ServiceMemoService {
     /** Подать записку — может любой сотрудник. */
     @Transactional
     public ServiceMemo submit(User author, MemoType type, LocalDate start, LocalDate end, String reason) {
+        return submit(author, author, type, start, end, reason);
+    }
+
+    /**
+     * Подать записку на другого сотрудника — руководитель или кадровая служба.
+     *
+     * <p>{@code employee} — на кого оформляется запись: маршрут согласования
+     * строится по нему (виза его руководителя, утверждение HR), поэтому
+     * подставлять автора нельзя. Кто именно вправе оформить запись за другого,
+     * решает вызывающий код через {@link TeamAccessService}.
+     *
+     * <p>Свои записки ({@code author == employee}) идут прежним путём — форма
+     * и серверные страницы вызывают перегрузку выше, их поведение не меняется.
+     */
+    @Transactional
+    public ServiceMemo submit(User author, User employee, MemoType type,
+                              LocalDate start, LocalDate end, String reason) {
         validatePeriod(start, end);
+        if (employee == null) {
+            throw new IllegalArgumentException("Не указан сотрудник, на которого оформляется записка");
+        }
 
         ServiceMemo memo = ServiceMemo.builder()
-                .user(author)
+                .user(employee)
                 .memoType(type)
                 .startDate(start)
                 .endDate(end)
@@ -57,8 +77,8 @@ public class ServiceMemoService {
                 .build();
 
         ServiceMemo saved = memoRepository.save(memo);
-        log.info("Memo {} submitted by {} ({} {}..{})",
-                saved.getId(), author.getEmail(), type, start, end);
+        log.info("Memo {} submitted by {} for {} ({} {}..{})",
+                saved.getId(), author.getEmail(), employee.getEmail(), type, start, end);
         return saved;
     }
 

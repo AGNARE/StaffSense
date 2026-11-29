@@ -67,6 +67,43 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/**
+ * POST обычной формой на серверный (не JSON) обработчик.
+ *
+ * <p>Единственный такой вызов — назначение встречи 1:1: контракт
+ * {@code /api/v1/oneonone} намеренно read-only, а создание живёт в
+ * существующей серверной форме {@code POST /oneonone/new}. Новую ручку не
+ * заводим, поэтому отправляем ту же форму, что и серверная страница.
+ *
+ * <p>Spring отвечает редиректом, поэтому {@code redirect: 'manual'} —
+ * в браузере такой ответ приходит как {@code opaqueredirect} со статусом 0.
+ * Это и есть успех; ошибки доступа приходят обычным 4xx и обрабатываются.
+ */
+async function postForm(path: string, fields: Record<string, string>): Promise<void> {
+  const token = await csrf();
+  const response = await fetch(path, {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'manual',
+    headers: {
+      Accept: 'text/html',
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      [token.headerName]: token.token
+    },
+    body: new URLSearchParams(fields).toString()
+  });
+
+  if (response.type === 'opaqueredirect') {
+    return;
+  }
+  if (response.status === 403) {
+    throw new Error('Недостаточно прав: встречу назначает руководитель или кадровая служба своей команде');
+  }
+  if (!response.ok) {
+    throw new Error('Не удалось назначить встречу: сервер отклонил запрос (HTTP ' + response.status + ')');
+  }
+}
+
 const RISK = '/api/v1/risk';
 const EMPLOYEES = '/api/v1/employees';
 const PROJECTS = '/api/v1/projects';
@@ -134,10 +171,25 @@ export const api = {
 
   memos: () => request<Memo[]>(MEMOS),
   pendingMemos: () => request<Memo[]>(`${MEMOS}/pending`),
-  createMemo: (body: { type: string; startDate: string; endDate: string; reason?: string }) =>
-    post<Memo>(MEMOS, body),
+  /**
+   * Создание записки. {@code employeeId} — на кого оформить: без него записка
+   * создаётся на себя (прежнее поведение). Оформить за другого может
+   * руководитель команды и кадровая служба — проверяет сервер.
+   */
+  createMemo: (body: {
+    type: string; startDate: string; endDate: string; reason?: string;
+    employeeId?: number | null;
+  }) => post<Memo>(MEMOS, body),
   memoAction: (id: number, action: 'approve-pm' | 'approve-hr' | 'cancel' | 'reject', reason?: string) =>
     post<Memo>(`${MEMOS}/${id}/${action}`, action === 'reject' ? { reason } : {}),
+
+  /**
+   * Назначить встречу 1:1 на дату {@code scheduledAt} (значение
+   * {@code input[type=datetime-local]}). Создаёт её существующий серверный
+   * обработчик {@code POST /oneonone/new}; JSON-контракт 1:1 только читает.
+   */
+  scheduleOneOnOne: (employeeId: number, scheduledAt: string) =>
+    postForm('/oneonone/new', { employeeId: String(employeeId), scheduledAt }),
 
   surveys: () => request<SurveyItem[]>(SURVEYS),
   survey: (id: number) => request<SurveyForm>(`${SURVEYS}/${id}`),

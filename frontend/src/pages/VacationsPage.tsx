@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal } from '../components/Modal';
 import { Shell } from '../components/Shell';
+import { api } from '../api';
 import { loadMe } from '../access';
-import { formatNumber } from '../format';
+import { formatDate, formatNumber } from '../format';
 import { hrApi } from '../hr-api';
+import type { Memo } from '../types';
 
 interface Balance {
   userId: number;
@@ -89,6 +91,14 @@ export function VacationsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [granting, setGranting] = useState<Balance | null>(null);
+  /**
+   * Заявка на отпуск — записка типа «Отпуск»: отдельной ручки заявок нет,
+   * её и не нужно. Форма открывается модальным окном прямо с профильного
+   * экрана, чтобы сценарий «оформить отпуск» не уводил в раздел записок.
+   */
+  const [requesting, setRequesting] = useState(false);
+  /** Созданная записка: показываем результат и путь к списку записок. */
+  const [requested, setRequested] = useState<Memo | null>(null);
 
   /** Роль берём из того же профиля, что и проверка доступа: второй список не нужен. */
   useEffect(() => {
@@ -144,12 +154,26 @@ export function VacationsPage() {
 
   return (
     <Shell active="vacations" crumbs={['Люди', 'Отпуска']} actions={
-      roleLoaded && !isEmployee ? (
-        <div className="row gap-8">
-          <button className="btn btn-sm btn-outline" type="button" onClick={() => setYear(year - 1)}>← {year - 1}</button>
-          <span className="badge badge-neutral">{year}</span>
-          <button className="btn btn-sm btn-outline" type="button" onClick={() => setYear(year + 1)}>{year + 1} →</button>
-        </div>
+      roleLoaded ? (
+        isEmployee ? (
+          <button
+            className="btn btn-sm btn-primary"
+            type="button"
+            onClick={() => {
+              setRequested(null);
+              setNotice(null);
+              setRequesting(true);
+            }}
+          >
+            Запросить отпуск
+          </button>
+        ) : (
+          <div className="row gap-8">
+            <button className="btn btn-sm btn-outline" type="button" onClick={() => setYear(year - 1)}>← {year - 1}</button>
+            <span className="badge badge-neutral">{year}</span>
+            <button className="btn btn-sm btn-outline" type="button" onClick={() => setYear(year + 1)}>{year + 1} →</button>
+          </div>
+        )
       ) : undefined
     }>
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
@@ -166,6 +190,26 @@ export function VacationsPage() {
 
       {error && <div className="card card-bd" style={{ color: 'var(--danger)' }}>{error}</div>}
       {notice && <div className="card card-bd" style={{ color: 'var(--ok)' }}>{notice}</div>}
+
+      {requested && (
+        <div className="card card-bd" style={{ borderLeft: '3px solid var(--ok)' }}>
+          <div className="t-sm strong">Записка на отпуск создана</div>
+          <div className="t-sm muted mt-4">
+            {formatDate(requested.startDate)} — {formatDate(requested.endDate)}
+            {' · '}{requested.days} {requested.days === 1 ? 'день' : 'дн.'}
+            {' · '}статус: {requested.statusTitle}
+          </div>
+          <div className="t-xs muted mt-4">
+            Дальше её согласуют руководитель и HR. Пока решение не принято, заявку можно отозвать.
+          </div>
+          <div className="row gap-8 mt-8">
+            <a className="btn btn-sm btn-primary" href="#/memos">Перейти к запискам</a>
+            <button className="btn btn-sm btn-ghost" type="button" onClick={() => setRequested(null)}>
+              Закрыть
+            </button>
+          </div>
+        </div>
+      )}
 
       {isEmployee ? (
         <div className="card card-flush">
@@ -310,6 +354,18 @@ export function VacationsPage() {
         </>
       )}
 
+      {requesting && (
+        <VacationRequestModal
+          year={year}
+          balance={own ?? null}
+          onClose={() => setRequesting(false)}
+          onCreated={(memo) => {
+            setRequesting(false);
+            setRequested(memo);
+          }}
+        />
+      )}
+
       {granting && (
         <GrantVacationModal
           item={granting}
@@ -324,6 +380,158 @@ export function VacationsPage() {
         />
       )}
     </Shell>
+  );
+}
+
+/**
+ * Заявка на отпуск: даты и причина.
+ *
+ * <p>Создаёт обычную служебную записку типа «Отпуск» существующим
+ * {@code POST /api/v1/memos} — сервер сам ставит её на визу руководителя,
+ * клиент маршрут не повторяет. Остаток показывается рядом с датами, чтобы
+ * человек видел, сколько дней у него останется; превышение остатка —
+ * предупреждение, а не запрет: решает всё равно руководитель.
+ */
+function VacationRequestModal(props: {
+  year: number;
+  balance: Balance | null;
+  onClose: () => void;
+  onCreated: (memo: Memo) => void;
+}) {
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const datesMissing = !start || !end;
+  const reversed = Boolean(start && end && end < start);
+  const canSubmit = !busy && !datesMissing && !reversed;
+
+  /** Дней в периоде включительно; null — даты ещё не выбраны или перевёрнуты. */
+  const days = datesMissing || reversed
+    ? null
+    : Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1;
+
+  const known = props.balance !== null && props.balance.entitledKnown;
+  const remaining = known ? props.balance?.remainingDays ?? 0 : null;
+  const restAfter = remaining !== null && days !== null ? roundDays(remaining - days) : null;
+
+  const submit = () => {
+    if (!canSubmit) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    api.createMemo({
+      type: 'VACATION',
+      startDate: start,
+      endDate: end,
+      reason: reason.trim() === '' ? undefined : reason.trim()
+    })
+      .then((memo) => props.onCreated(memo))
+      .catch((e: Error) => setError('Не удалось создать заявку: ' + e.message))
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <Modal
+      title="Запросить отпуск"
+      subtitle={`Ежегодный отпуск · ${props.year} год`}
+      onClose={props.onClose}
+      footer={
+        <>
+          <button
+            className="btn btn-sm btn-primary"
+            type="button"
+            disabled={!canSubmit}
+            title={
+              reversed
+                ? 'Дата окончания раньше даты начала'
+                : (datesMissing ? 'Укажите обе даты' : undefined)
+            }
+            onClick={submit}
+          >
+            {busy ? 'Отправка…' : 'Отправить заявку'}
+          </button>
+          <button className="btn btn-sm btn-ghost" type="button" onClick={props.onClose}>Отмена</button>
+        </>
+      }
+    >
+      {error && (
+        <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+          <div className="t-sm">{error}</div>
+        </div>
+      )}
+
+      <div className="grid g2 gap-12">
+        <label className="field">
+          <span className="field-label">Начало <span className="field-req">*</span></span>
+          <input
+            className="input"
+            type="date"
+            value={start}
+            onChange={(event) => setStart(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field-label">Окончание <span className="field-req">*</span></span>
+          <input
+            className="input"
+            type="date"
+            value={end}
+            onChange={(event) => setEnd(event.target.value)}
+          />
+        </label>
+      </div>
+
+      {reversed ? (
+        <div className="t-xs" style={{ color: 'var(--danger)', marginTop: 8 }}>
+          Дата окончания раньше даты начала
+        </div>
+      ) : days !== null && (
+        <div className="t-sm muted mt-8">
+          Период: {days} {days === 1 ? 'день' : 'дн.'}
+          {remaining !== null && (
+            <>
+              {' · '}остаток сейчас {formatNumber(remaining, 1)} дн.
+              {restAfter !== null && (
+                <> · останется {formatNumber(Math.max(restAfter, 0), 1)} дн.</>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {remaining !== null && days !== null && days > remaining && (
+        <div className="t-xs mt-8" style={{ color: 'var(--warn)' }}>
+          В периоде больше дней, чем осталось по балансу. Заявку можно отправить —
+          решение принимает руководитель, а HR проверит право на отпуск.
+        </div>
+      )}
+      {props.balance !== null && !known && (
+        <div className="t-xs muted mt-8">
+          Право на отпуск ещё не начислено, поэтому остаток не показывается.
+          Заявка всё равно сохранится и уйдёт на согласование.
+        </div>
+      )}
+
+      <label className="field mt-16">
+        <span className="field-label">Причина</span>
+        <input
+          className="input"
+          type="text"
+          placeholder="Например: ежегодный отпуск по графику"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
+
+      <div className="t-xs muted mt-16">
+        Заявка — служебная записка: виза руководителя, затем утверждение HR.
+        Отправить её может любой сотрудник, отозвать — до финального решения.
+      </div>
+    </Modal>
   );
 }
 

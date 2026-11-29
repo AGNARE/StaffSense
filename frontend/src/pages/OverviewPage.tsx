@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Shell } from '../components/Shell';
 import { api } from '../api';
+import { rememberSurveyIntent } from '../intent';
 import type {
   Checklist, Memo, ProjectCard, RiskListItem, SurveyItem
 } from '../types';
@@ -46,49 +47,52 @@ export function OverviewPage() {
   useEffect(load, []);
 
   const high = risks.filter((r) => r.riskLevel === 'HIGH');
-  const totalRisks = risks.length;
-  const coverage = risks.filter((r) => r.riskScore >= 0).length;
   const activeSurveys = surveys.filter((s) => s.status === 'ACTIVE');
   const openProjects = projects.filter((p) => p.counts.progressPercent < 100);
-  const lastComputed = risks
-    .map((r) => r.computedAt)
-    .filter((x): x is string => Boolean(x))
-    .sort()
-    .pop();
 
   return (
     <Shell
       active="overview"
-      crumbs={['Обзор', 'Сводка']}
+      crumbs={['Люди', 'Обзор']}
       actions={<button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>}
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">StaffSense · рабочее утро</div>
+          <div className="micro mb-8">StaffSense · ежедневная работа</div>
           <h1 className="t-hero">Обзор</h1>
           <div className="t-sm muted mt-8">
-            {loading ? 'Загрузка…' : `последний расчёт рисков ${formatShortDateTime(lastComputed)}`}
+            {loading ? 'Загрузка…' : 'Мои решения, задачи и прогресс на сегодня'}
+          </div>
+          <div className="t-xs muted mt-4">
+            «Обзор» — ежедневная работа: что ждёт меня и мою команду.
+            Картина компании — в <a href="#/exec">«Сводке для руководства»</a>,
+            метрики — в <a href="#/analytics">«Аналитике»</a>.
           </div>
         </div>
       </div>
 
       {error && <div className="card card-bd" style={{ color: 'var(--danger)' }}>{error}</div>}
 
+      {/*
+        Без чисел компании: «сколько людей под прогнозом» и «высокий риск»
+        были теми же KPI, что в сводке для руководства. Здесь остаются
+        показатели своей работы — их и открывают в течение дня.
+      */}
       <div className="grid g4">
-        <Kpi label="Сотрудников под прогнозом" value={totalRisks}
-             foot={`покрытие ${totalRisks ? Math.round(coverage / totalRisks * 100) : 0}%`} />
-        <Kpi label="Высокий риск" value={high.length} color="var(--danger)"
-             foot={high.length ? 'нужен разбор' : 'нет критичных'} />
-        <Kpi label="Активных проектов" value={openProjects.length}
-             foot={`из ${projects.length} всего`} />
         <Kpi label="Ждут моего решения" value={pending.length} color="var(--warn)"
              foot="служебные записки" />
+        <Kpi label="Активные опросы" value={activeSurveys.length}
+             foot={activeSurveys.length ? 'есть что пройти' : 'всё пройдено'} />
+        <Kpi label="Проекты в работе" value={openProjects.length}
+             foot={`из ${projects.length} всего`} />
+        <Kpi label="Онбординг" value={checklist ? `${checklist.completed}/${checklist.total}` : '—'}
+             foot={checklist ? `${checklist.percent}% чек-листа` : 'нет данных'} />
       </div>
 
       <div className="grid g-2-1 mt-16">
         <div className="card card-flush">
           <div className="card-hd">
-            <h2 className="t-h3">Требуют внимания</h2>
+            <h2 className="t-h3">Требуют внимания сегодня</h2>
             <div className="spacer" />
             <a className="btn btn-sm btn-ghost" href="#/risk">Все риски →</a>
           </div>
@@ -145,7 +149,11 @@ export function OverviewPage() {
               {activeSurveys.slice(0, 3).map((survey) => (
                 <div key={survey.id} className="row" style={{ justifyContent: 'space-between', padding: '4px 0' }}>
                   <span className="truncate" style={{ maxWidth: 200 }}>{survey.title}</span>
-                  <a className="btn btn-sm btn-ghost" href="#/surveys">
+                  <a
+                    className="btn btn-sm btn-ghost"
+                    href="#/surveys"
+                    onClick={() => { if (!survey.alreadyTaken) rememberSurveyIntent(survey.id); }}
+                  >
                     {survey.alreadyTaken ? 'пройден' : 'пройти'}
                   </a>
                 </div>

@@ -20,6 +20,8 @@ export function SkillsPage() {
   const [role, setRole] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  /** Счётчик обновлений: «Обновить» должен перезапрашивать каталог. */
+  const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     setLoading(true);
@@ -27,14 +29,19 @@ export function SkillsPage() {
       .then(setItems)
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [role]);
+  }, [role, nonce]);
 
   return (
     <Shell
       active="skills"
       crumbs={['Система', 'ИИ-скиллы']}
       actions={
-        <button className="btn btn-sm btn-outline" type="button" onClick={() => setRole(role)}>
+        /*
+          Раньше кнопка вызывала setRole(role) — то же значение, и эффект
+          не перезапускался: «Обновить» не делала ничего. Теперь меняется
+          ключ загрузки.
+        */
+        <button className="btn btn-sm btn-outline" type="button" onClick={() => setNonce((n) => n + 1)}>
           Обновить
         </button>
       }
@@ -88,7 +95,10 @@ export function SkillsPage() {
               {items.map((item) => (
                 <tr key={item.id}>
                   <td>
-                    <div className="t-main">{item.name}</div>
+                    {/* Карточка скилла (#/skills/:id) была недостижима из каталога. */}
+                    <a className="t-main" href={'#/skills/' + item.id} style={{ textDecoration: 'none' }}>
+                      {item.name}
+                    </a>
                     <div className="sub">{item.description ?? '—'}</div>
                   </td>
                   <td>

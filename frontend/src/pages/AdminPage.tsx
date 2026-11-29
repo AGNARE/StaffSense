@@ -16,6 +16,17 @@ const LEVEL_CLASS: Record<string, string> = {
 };
 
 /**
+ * Подписи уровней.
+ *
+ * <p>В журнале рисовался код (HIGH/MEDIUM) — единственное место в интерфейсе,
+ * где уровень показывался по-английски. Рядом на радаре тот же уровень —
+ * «Высокий», поэтому код читался как другая величина.
+ */
+const LEVEL_TITLE: Record<string, string> = {
+  HIGH: 'Высокий', MEDIUM: 'Средний', LOW: 'Низкий'
+};
+
+/**
  * Администрирование прогнозов: журнал за период, покрытие, пороги, пересчёт.
  *
  * <p>Раньше это была серверная страница; здесь те же данные приходят из
@@ -84,7 +95,7 @@ export function AdminPage() {
   return (
     <Shell
       active="admin"
-      crumbs={['Прогноз увольнений', 'Администрирование']}
+      crumbs={['Система', 'Администрирование прогнозов']}
       actions={
         <>
           <button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>
@@ -242,7 +253,7 @@ export function AdminPage() {
                   <td><a href={'#/risk/' + row.userId}>{row.fullName}</a></td>
                   <td>{row.department ?? '—'}</td>
                   <td className="num">{formatNumber(row.riskScore)}%</td>
-                  <td><span className={'badge ' + (LEVEL_CLASS[row.riskLevel] ?? 'badge-neutral')}>{row.riskLevel}</span></td>
+                  <td><span className={'badge ' + (LEVEL_CLASS[row.riskLevel] ?? 'badge-neutral')}>{LEVEL_TITLE[row.riskLevel] ?? row.riskLevel}</span></td>
                   <td className="muted t-xs">{row.source}</td>
                 </tr>
               ))}

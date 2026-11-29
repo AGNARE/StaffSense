@@ -63,7 +63,10 @@ public final class RoleScreens {
         // Точка входа управленческих ролей после входа: картина компании целиком.
         // Сотруднику обзор не нужен — у него личный кабинет и «Мой день».
         screens.add(new Screen("overview", "Обзор", "#/overview", "люди"));
-        screens.add(new Screen("employees", "Кадры", "#/employees", "люди"));
+        // Пункт меню, H1 и крошка называются одинаково: «Сотрудники» — это
+        // кадровый учёт, «Справочник» ниже — контакты. Раньше пункт назывался
+        // «Кадры», а экран — «Сотрудники», и меню не формировало ожиданий.
+        screens.add(new Screen("employees", "Сотрудники", "#/employees", "люди"));
         if (role == Role.ADMIN || role == Role.HR || role == Role.EXEC) {
             screens.add(new Screen("hr-desk", "Пульт HR", "#/hr-desk", "люди"));
         }

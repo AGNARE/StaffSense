@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Shell } from '../components/Shell';
 import { api } from '../api';
+import { loadMe } from '../access';
 import type { RiskLevel, RiskListItem, Thresholds } from '../types';
 import { formatNumber, formatShortDateTime } from '../format';
 
@@ -39,6 +40,20 @@ export function RiskPage() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  /**
+   * Есть ли у роли раздел «Администрирование» (пороги, журнал).
+   *
+   * <p>Ссылка рисовалась всегда, хотя экран `#/admin` есть только у HR и ADMIN:
+   * руководитель проекта нажимал её и получал «Недостаточно прав». Ссылка
+   * показывается по тому же списку экранов, что и меню, — сервер его уже отдал.
+   */
+  const [canAdmin, setCanAdmin] = useState(false);
+
+  useEffect(() => {
+    loadMe()
+      .then((me) => setCanAdmin(me.screens.some((screen) => screen.route === '#/admin')))
+      .catch(() => setCanAdmin(false));
+  }, []);
 
   const load = () => {
     setLoading(true);
@@ -95,7 +110,7 @@ export function RiskPage() {
       actions={
         <>
           <button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>
-          <a className="btn btn-sm btn-ghost" href="#/admin">Администрирование</a>
+          {canAdmin && <a className="btn btn-sm btn-ghost" href="#/admin">Администрирование</a>}
         </>
       }
     >

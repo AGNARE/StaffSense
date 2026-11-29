@@ -21,24 +21,17 @@ interface CostInfo {
 export function ExecSummaryPage() {
   const [risks, setRisks] = useState<RiskListItem[]>([]);
   const [cost, setCost] = useState<CostInfo | null>(null);
-  const [workload, setWorkload] = useState<{ avg: number | null; overloaded: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       api.risks(200).catch(() => null),
-      api.riskCost().catch(() => null),
-      fetch('/api/v1/analytics/summary', { credentials: 'same-origin' })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null)
+      api.riskCost().catch(() => null)
     ])
-      .then(([page, costInfo, summary]) => {
+      .then(([page, costInfo]) => {
         setRisks(page ? page.content : []);
         setCost(costInfo);
-        setWorkload(summary
-          ? { avg: summary.avgWorkloadIndex ?? null, overloaded: summary.overloaded ?? 0 }
-          : null);
       })
       .catch((e: Error) => setError(e.message))
       .finally(() => setLoading(false));
@@ -60,13 +53,18 @@ export function ExecSummaryPage() {
         : formatNumber(value, 0);
 
   return (
-    <Shell active="exec" crumbs={['Обзор', 'Сводка для руководства']}>
+    <Shell active="exec" crumbs={['Работа', 'Сводка для руководства']}>
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
         <div>
-          <div className="micro mb-8">Обзор · руководство</div>
-          <h1 className="t-hero">Сводка</h1>
+          <div className="micro mb-8">StaffSense · руководство</div>
+          <h1 className="t-hero">Сводка для руководства</h1>
           <div className="t-sm muted mt-8">
             {loading ? 'Загрузка…' : `${withPrediction.length} сотрудников под прогнозом · ${high.length} высокого риска`}
+          </div>
+          <div className="t-xs muted mt-4">
+            Картина компании целиком: риск, стоимость, динамика.
+            Ежедневные задачи — в <a href="#/overview">«Обзоре»</a>,
+            метрики — в <a href="#/analytics">«Аналитике»</a>.
           </div>
         </div>
       </div>
@@ -103,7 +101,7 @@ export function ExecSummaryPage() {
       <div className="grid g-2-1 mt-16" style={{ alignItems: 'start' }}>
         <div className="card card-flush">
           <div className="card-hd">
-            <h2 className="t-h3">Кто требует внимания</h2>
+            <h2 className="t-h3">Высокий риск: кто и куда движется</h2>
             <div className="spacer" />
             <a className="btn btn-sm btn-ghost" href="#/risk">Все риски →</a>
           </div>
@@ -148,18 +146,17 @@ export function ExecSummaryPage() {
             </div>
           </div>
 
+          {/*
+            «Нагрузка» (средний индекс и перегруженные) убрана: те же числа
+            показывает «Аналитика» по тем же данным. Здесь — переход туда,
+            а не второй экран с одним показателем.
+          */}
           <div className="card card-flush">
-            <div className="card-hd"><h2 className="t-h3">Нагрузка</h2></div>
-            <div className="card-bd">
-              {workload ? (
-                <>
-                  <div className="kv"><span className="k">Средний индекс</span>
-                    <span className="v num">{workload.avg != null ? formatNumber(workload.avg) : '—'}</span></div>
-                  <div className="kv"><span className="k">Перегружено</span>
-                    <span className="v num">{workload.overloaded} чел.</span></div>
-                  <a className="btn btn-sm btn-outline mt-8" href="#/analytics/workload">График нагрузки →</a>
-                </>
-              ) : <span className="t-sm muted">данных нет</span>}
+            <div className="card-hd"><h2 className="t-h3">Куда смотреть дальше</h2></div>
+            <div className="card-bd" style={{ display: 'grid', gap: 8 }}>
+              <a className="btn btn-sm btn-outline" href="#/risk">Радар рисков →</a>
+              <a className="btn btn-sm btn-outline" href="#/analytics">Аналитика: нагрузка и KPI →</a>
+              <a className="btn btn-sm btn-outline" href="#/overview">Обзор: ежедневные задачи →</a>
             </div>
           </div>
         </div>

@@ -79,10 +79,7 @@ export function DocumentsPage() {
       active="documents"
       crumbs={['Работа', 'Документы']}
       actions={
-        <>
-          <button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>
-          <a className="btn btn-sm btn-ghost" href="/documents">Старый интерфейс</a>
-        </>
+        <button className="btn btn-sm btn-outline" type="button" onClick={load}>Обновить</button>
       }
     >
       <div className="row" style={{ alignItems: 'flex-start', marginBottom: 20 }}>
@@ -126,7 +123,7 @@ export function DocumentsPage() {
         </div>
 
         <div className="table-wrap">
-          <table className="table table-wide">
+          <table className="table table-wide table-click">
             <thead>
               <tr>
                 <th>Документ</th>
@@ -146,7 +143,15 @@ export function DocumentsPage() {
               {items.map((item) => {
                 const overdue = item.retentionUntil && new Date(item.retentionUntil) < new Date();
                 return (
-                  <tr key={item.id}>
+                  // Строка ведёт в карточку документа: реестр — это ещё и
+                  // способ открыть документ, историю и маршрут, а не только
+                  // таблица со статусами. Кнопка смены статуса останавливает
+                  // всплытие, иначе она же открывала бы карточку.
+                  <tr
+                    key={item.id}
+                    onClick={() => { window.location.hash = '#/documents/' + item.id; }}
+                    title={'Открыть карточку: № ' + item.regNumber}
+                  >
                     <td>
                       <div className="t-main">{item.title}</div>
                       <div className="sub">№ {item.regNumber}</div>
@@ -163,7 +168,7 @@ export function DocumentsPage() {
                       </span>
                       {overdue && <span className="badge badge-danger" style={{ marginLeft: 6 }}>срок истёк</span>}
                     </td>
-                    <td className="t-actions">
+                    <td className="t-actions" onClick={(event) => event.stopPropagation()}>
                       {NEXT_STATUS[item.status] && (
                         <button className="btn btn-sm btn-outline" type="button" onClick={() => move(item)}>
                           {NEXT_STATUS[item.status]!.title}

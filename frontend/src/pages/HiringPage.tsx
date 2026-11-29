@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Shell } from '../components/Shell';
+import { Modal } from '../components/Modal';
 
 interface Vacancy {
   id: number;
@@ -66,7 +67,20 @@ export function HiringPage() {
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ title: '', department: 'Engineering', gradeLevel: 'MIDDLE', openings: 1 });
+  /** Кандидат, которого собираемся отклонить: необратимый шаг спрашивает подтверждение. */
+  const [rejectTarget, setRejectTarget] = useState<Candidate | null>(null);
+  /** Пользователь уже выбрал вакансию сам — авто-выбор её не перебивает. */
+  const pickedByUser = useRef(false);
 
+  /**
+   * Загрузка вакансий.
+   *
+   * <p>Раньше всегда открывалась первая вакансия списка. В демо-данных первая
+   * (самая новая) вакансия пустая, поэтому HR видел «кандидатов 0» и пустую
+   * воронку, хотя кандидаты есть в других вакансиях: выглядело как «найм
+   * не работает». Теперь при первом открытии выбирается вакансия, в которой
+   * есть кандидаты; ручной выбор не перебивается.
+   */
   const loadVacancies = () => {
     fetch('/api/v1/hiring/vacancies', { credentials: 'same-origin' })
       .then(async (response) => {
@@ -75,7 +89,28 @@ export function HiringPage() {
       })
       .then((list) => {
         setVacancies(list);
-        setSelected((current) => current ?? (list.length ? list[0].id : null));
+        if (list.length === 0) {
+          setSelected(null);
+          return;
+        }
+        setSelected((current) => current ?? list[0].id);
+        if (pickedByUser.current) {
+          return;
+        }
+        // Подсказка «где кандидаты»: несколько параллельных запросов воронки.
+        Promise.all(list.map((vacancy) => fetch('/api/v1/hiring/vacancies/' + vacancy.id + '/funnel',
+          { credentials: 'same-origin' })
+          .then((response) => (response.ok ? response.json() as Promise<Funnel> : null))
+          .catch(() => null)))
+          .then((funnels) => {
+            if (pickedByUser.current) {
+              return;
+            }
+            const withCandidates = funnels.find((funnel) => funnel && funnel.totalCandidates > 0);
+            if (withCandidates) {
+              setSelected(withCandidates.vacancyId);
+            }
+          });
       })
       .catch((e: Error) => setError(e.message));
   };
@@ -147,6 +182,7 @@ export function HiringPage() {
       const created = await response.json() as Vacancy;
       setCreating(false);
       setForm({ title: '', department: 'Engineering', gradeLevel: 'MIDDLE', openings: 1 });
+      pickedByUser.current = true;
       setSelected(created.id);
       loadVacancies();
     } catch (e) {
@@ -211,9 +247,25 @@ export function HiringPage() {
       )}
 
       <div className="card card-flush mt-16">
+        {/*
+          Без вакансии воронки не существует: раньше карточка открывалась
+          шестью пустыми колонками, и это читалось как сбой загрузки.
+        */}
+        {vacancies.length === 0 && (
+          <div className="card-bd">
+            <div className="t-sm strong">Вакансий нет</div>
+            <div className="t-xs muted mt-4">
+              Найм начинается с вакансии: нажмите «Открыть вакансию» в шапке.
+              Пока вакансии нет, показывать нечего — это не ошибка загрузки.
+            </div>
+          </div>
+        )}
+        {vacancies.length > 0 && (
+        <>
         <div className="table-toolbar">
           <select className="input input-sm" style={{ width: 320 }} value={selected ?? ''}
-                  onChange={(e) => setSelected(Number(e.target.value))}>
+                  aria-label="Вакансия"
+                  onChange={(e) => { pickedByUser.current = true; setSelected(Number(e.target.value)); }}>
             {vacancies.map((vacancy) => (
               <option key={vacancy.id} value={vacancy.id}>
                 {vacancy.title} · {vacancy.department} · {vacancy.statusTitle}
@@ -230,6 +282,12 @@ export function HiringPage() {
         </div>
 
         <div className="card-bd">
+          {funnel && funnel.totalCandidates === 0 && (
+            <div className="t-sm muted" style={{ marginBottom: 12 }}>
+              В этой вакансии пока нет кандидатов. Воронка показывается по одной вакансии —
+              выберите другую в списке выше, если кандидаты есть в ней.
+            </div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(160px, 1fr))', gap: 10 }}>
             {STAGES.map((stage) => (
               <div key={stage.code}>
@@ -248,7 +306,15 @@ export function HiringPage() {
                           className="btn btn-sm btn-outline"
                           type="button"
                           disabled={busy}
-                          onClick={() => move(candidate, next.code)}
+                          onClick={() => {
+                            // «Отклонить» — единственный переход без обратной
+                            // дороги (из REJECTED нет выходов): спрашиваем.
+                            if (next.code === 'REJECTED') {
+                              setRejectTarget(candidate);
+                            } else {
+                              move(candidate, next.code);
+                            }
+                          }}
                         >
                           {next.title}
                         </button>
@@ -268,7 +334,46 @@ export function HiringPage() {
             Кнопки показывают только допустимые переходы; недопустимый сервер отклонит
           </span>
         </div>
+        </>
+        )}
       </div>
+
+      {/*
+        Подтверждение необратимого шага: раньше «Отклонить» срабатывал одним
+        кликом, а из этапа REJECTED переходов нет — вернуть кандидата нельзя.
+      */}
+      {rejectTarget && (
+        <Modal
+          title="Отклонить кандидата?"
+          subtitle={rejectTarget.fullName}
+          onClose={() => setRejectTarget(null)}
+          footer={
+            <>
+              <button
+                className="btn btn-danger"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  const target = rejectTarget;
+                  setRejectTarget(null);
+                  move(target, 'REJECTED');
+                }}
+              >
+                Отклонить кандидата
+              </button>
+              <button className="btn btn-ghost" type="button" onClick={() => setRejectTarget(null)}>
+                Отмена
+              </button>
+            </>
+          }
+        >
+          <div className="t-sm" style={{ lineHeight: 1.6 }}>
+            Кандидат <strong>{rejectTarget.fullName}</strong> перейдёт в этап «Отклонён».
+            Это необратимо: из «Отклонён» вернуть его в воронку нельзя.
+          </div>
+          {rejectTarget.email && <div className="t-xs muted mt-8">{rejectTarget.email}</div>}
+        </Modal>
+      )}
     </Shell>
   );
 }

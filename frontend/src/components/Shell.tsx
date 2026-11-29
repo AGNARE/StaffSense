@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NAV_ICONS } from '../icons';
 import { loadMe } from '../access';
 
@@ -42,6 +42,14 @@ interface NavGroup {
   items: NavItem[];
 }
 
+/**
+ * Состав меню: группы и пункты.
+ *
+ * <p>Пункт меню, H1 страницы и вторая половина крошки называются одинаково.
+ * «Сотрудники» — кадровый учёт, «Справочник» ниже — контакты; различие
+ * объяснено на самих экранах. «Администрирование прогнозов» — то же имя, что
+ * в {@code RoleScreens}: экран настраивает пороги, а не пользователей.
+ */
 const GROUPS: NavGroup[] = [
   {
     label: 'Люди',
@@ -49,7 +57,7 @@ const GROUPS: NavGroup[] = [
       { title: 'Обзор', icon: 'Обзор компании', route: '#/overview' },
       { title: 'Мой день', icon: 'Обзор компании', route: '#/my-day' },
       { title: 'Мой путь', icon: 'Кадровый процесс', route: '#/journey' },
-      { title: 'Кадры', icon: 'Кадровый процесс', route: '#/employees' },
+      { title: 'Сотрудники', icon: 'Кадровый процесс', route: '#/employees' },
       { title: 'Пульт HR', icon: 'Кадровый процесс', route: '#/hr-desk' },
       { title: 'Табель', icon: 'Кадровый процесс', route: '#/timesheet' },
       { title: 'Отпуска', icon: 'Кадровый процесс', route: '#/vacations' },
@@ -102,7 +110,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { title: 'ИИ-скиллы', icon: 'AI Skill Hub', route: '#/skills' },
       { title: 'Управление каталогом', icon: 'AI Skill Hub', route: '#/skills/manage' },
-      { title: 'Администрирование', icon: 'Администрирование', route: '#/admin' },
+      { title: 'Администрирование прогнозов', icon: 'Администрирование', route: '#/admin' },
       { title: 'Пользователи', icon: 'Администрирование', route: '#/admin/users' }
     ]
   }
@@ -246,6 +254,26 @@ export function Shell(props: {
     window.location.assign('/login?logout');
   };
 
+  /**
+   * Что ищет поле «Поиск» в сайдбаре: только пункты собранного меню.
+   *
+   * <p>Индекс строится из того же отфильтрованного списка, поэтому поиск не
+   * может предложить раздел, которого у роли нет: право фильтруется сервером
+   * до того, как пункт попал в {@code GROUPS}.
+   */
+  const searchEntries = groups.flatMap((group) => {
+    const items = group.items
+      .filter((item) => Boolean(item.route))
+      .map((item) => ({ title: item.title, route: item.route as string, group: group.label }));
+    const children = group.items.flatMap((item) => (item.children ?? []).map((child) => ({
+      title: child.title,
+      route: child.route,
+      group: group.label,
+      parent: item.title
+    })));
+    return [...items, ...children];
+  });
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -264,14 +292,12 @@ export function Shell(props: {
         </div>
 
         {/*
-          Поиск ещё не реализован. Кнопка остаётся на месте (место в шаблоне
-          занято), но disabled: раньше она выглядела рабочей и молча ничего
-          не делала.
+          Поиск по разделам. Раньше здесь стояла кнопка-заглушка с подписью
+          «Поиск появится позже»: она занимала центр сайдбара и ничего не
+          делала. Теперь это поле, которое фильтрует пункты текущего меню
+          (уже отфильтрованного по правам) и ведёт на выбранный раздел.
         */}
-        <button className="sb-search" type="button" disabled title="Поиск появится позже">
-          <span>Поиск</span>
-          <span className="kbd">Ctrl K</span>
-        </button>
+        <NavSearch entries={searchEntries} />
 
         {/*
           Навигация скроллится внутри себя: при невысоком окне (≈800px)
@@ -435,6 +461,173 @@ function initials(fullName: string): string {
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
+}
+
+/** Пункт меню в индексе поиска: подпись, адрес и откуда он взялся. */
+interface SearchEntry {
+  title: string;
+  route: string;
+  group: string;
+  /** Родительский пункт для подпункта: «На подпись» → «Документы». */
+  parent?: string;
+}
+
+/**
+ * Поиск по разделам вместо кнопки-обманки.
+ *
+ * <p>Ищет по названиям пунктов и подпунктов уже собранного меню, показывает
+ * до восьми совпадений и переходит по выбранному адресу. Подсказка «Ctrl K»
+ * теперь правда: сочетание фокусирует поле. Данные не запрашиваются — индекс
+ * тот же список, по которому нарисовано меню, поэтому поиск не может открыть
+ * раздел, закрытый роли.
+ */
+function NavSearch(props: { entries: SearchEntry[] }) {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Клик мимо поля убирает список: подсказка не должна висеть поверх меню.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    return () => document.removeEventListener('mousedown', onPointerDown);
+  }, [open]);
+
+  const needle = query.trim().toLowerCase();
+  const matches = needle === '' ? [] : props.entries
+    .filter((entry) => entry.title.toLowerCase().includes(needle)
+      || (entry.parent ?? '').toLowerCase().includes(needle))
+    .slice(0, 8);
+
+  const go = (route: string) => {
+    setQuery('');
+    setOpen(false);
+    setHovered(null);
+    window.location.hash = route;
+  };
+
+  const clear = () => {
+    setQuery('');
+    setHovered(null);
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div ref={boxRef} style={{ position: 'relative', flex: 'none' }}>
+      <div className="sb-search" style={{ cursor: 'text', paddingRight: 6 }}>
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          placeholder="Поиск по разделам"
+          aria-label="Поиск по разделам"
+          onChange={(event) => { setQuery(event.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setQuery('');
+              setOpen(false);
+              inputRef.current?.blur();
+            }
+            if (event.key === 'Enter' && matches.length > 0) {
+              event.preventDefault();
+              go(matches[0].route);
+            }
+          }}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            border: 0,
+            outline: 'none',
+            background: 'transparent',
+            color: '#fff',
+            font: 'inherit',
+            fontSize: 12,
+            padding: 0
+          }}
+        />
+        {query === ''
+          ? <span className="kbd">Ctrl K</span>
+          : (
+            <button
+              type="button"
+              onClick={clear}
+              title="Очистить поиск"
+              aria-label="Очистить поиск"
+              style={{
+                border: 0,
+                background: 'none',
+                color: 'rgba(255, 255, 255, .62)',
+                cursor: 'pointer',
+                fontSize: 12,
+                lineHeight: 1,
+                padding: 2
+              }}
+            >
+              ✕
+            </button>
+          )}
+      </div>
+
+      {open && needle !== '' && (
+        <div
+          className="card card-flush"
+          style={{ marginTop: -6, marginBottom: 12, maxHeight: 250, overflowY: 'auto' }}
+        >
+          <div className="card-bd" style={{ padding: 6 }}>
+            {matches.length === 0 && (
+              <div className="t-xs muted" style={{ padding: '6px 8px' }}>
+                Ничего не найдено — раздел не входит в вашу роль
+              </div>
+            )}
+            {matches.map((entry) => {
+              const key = (entry.parent ? entry.parent + '/' : '') + entry.title;
+              return (
+                <a
+                  key={key}
+                  className="t-sm"
+                  href={entry.route}
+                  onMouseEnter={() => setHovered(key)}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={(event) => { event.preventDefault(); go(entry.route); }}
+                  style={{
+                    display: 'block',
+                    padding: '7px 8px',
+                    borderRadius: 6,
+                    color: 'var(--ink)',
+                    textDecoration: 'none',
+                    background: hovered === key ? 'var(--surface-2)' : undefined
+                  }}
+                >
+                  {entry.title}
+                  <span className="t-xs muted"> · {entry.parent ?? entry.group}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /**

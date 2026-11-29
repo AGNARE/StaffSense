@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Shell } from '../components/Shell';
 import { Modal } from '../components/Modal';
-import { formatShortDateTime } from '../format';
+import { formatDate, formatShortDateTime } from '../format';
 import { signatureApi } from '../signature-api';
-import type { SignatureDecision, SignatureQueueItem } from '../signature-api';
-import { Kv } from './documents-shared';
+import type { SignatureCard, SignatureDecision, SignatureQueueItem } from '../signature-api';
+import { HistoryTimeline, Kv, RouteStepper, STATUS_TITLE } from './documents-shared';
 
 /**
  * «Очередь на подпись»: что ждёт решения, сколько осталось и что уже горит.
@@ -50,12 +50,17 @@ function remaining(item: SignatureQueueItem): { text: string; badge: string } {
   };
 }
 
-/** Почему кнопки недоступны — одной фразой, без технических кодов. */
+/**
+ * Почему кнопки недоступны — одной фразой, без технических кодов.
+ *
+ * <p>Раньше объяснение жило только в `title`: на экране был серый «Подписать»
+ * без причины — выглядело как поломка. Теперь текст выводится рядом с кнопками.
+ */
 function cannotSignReason(item: SignatureQueueItem): string {
   if (item.status !== 'ON_APPROVAL') {
-    return 'Документ уже не на согласовании';
+    return 'Документ уже не на согласовании.';
   }
-  return 'Вы автор документа, уже подписали его или он относится к чужой команде';
+  return 'Подписать может другой согласующий: вы автор документа либо он относится к чужой команде.';
 }
 
 export function SignatureQueuePage() {
@@ -187,6 +192,11 @@ export function SignatureQueuePage() {
                           Отклонить
                         </button>
                       </div>
+                      {!item.canSign && (
+                        <div className="t-xs muted" style={{ marginTop: 6, textAlign: 'right' }}>
+                          {cannotSignReason(item)}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -224,7 +234,15 @@ export function SignatureQueuePage() {
   );
 }
 
-/** Модальное окно решения: подтверждение подписи или причина отклонения. */
+/**
+ * Модальное окно решения: документ целиком, затем подпись или причина отказа.
+ *
+ * <p>Раньше в окне были только номер, тип и срок — решение принималось
+ * вслепую, «на доверии». Теперь перед кнопкой подгружается карточка того же
+ * документа ({@code GET /api/v1/documents/{id}}): реквизиты, дата, автор,
+ * маршрут и история переходов. Источник — существующий контракт, отдельной
+ * ручки для очереди не появляется.
+ */
 function DecisionModal(props: {
   item: SignatureQueueItem;
   decision: SignatureDecision;
@@ -235,6 +253,22 @@ function DecisionModal(props: {
   const { item, decision } = props;
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
+  const [card, setCard] = useState<SignatureCard | null>(null);
+  const [cardError, setCardError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setCard(null);
+    setCardError(null);
+    signatureApi.card(item.id)
+      .then((loaded) => { if (alive) setCard(loaded); })
+      .catch((e: Error) => {
+        if (alive) {
+          setCardError('Не удалось загрузить документ: ' + e.message);
+        }
+      });
+    return () => { alive = false; };
+  }, [item.id]);
 
   const approve = decision === 'APPROVED';
   const left = remaining(item);
@@ -247,6 +281,7 @@ function DecisionModal(props: {
       title={title}
       subtitle={`№ ${item.regNumber} · ${item.typeTitle}`}
       onClose={props.onClose}
+      maxWidth={720}
       footer={
         <>
           <button
@@ -257,8 +292,8 @@ function DecisionModal(props: {
             onClick={() => {
               setBusy(true);
               signatureApi.sign(item.id, decision, comment)
-                .then((card) => props.onDone(
-                  'Документ № ' + card.regNumber + ': ' + card.statusTitle
+                .then((updated) => props.onDone(
+                  'Документ № ' + updated.regNumber + ': ' + updated.statusTitle
                 ))
                 .catch((e: Error) => props.onError(e.message))
                 .finally(() => setBusy(false));
@@ -267,19 +302,50 @@ function DecisionModal(props: {
             {busy ? 'Отправка…' : approve ? 'Подписать' : 'Отклонить'}
           </button>
           <button className="btn btn-sm btn-ghost" type="button" onClick={props.onClose}>Отмена</button>
+          <div className="spacer" />
+          <a className="btn btn-sm btn-ghost" href={'#/documents/' + item.id}>Карточка документа →</a>
         </>
       }
     >
-      <div className="t-main">{item.title}</div>
-      <div className="t-xs muted mt-4">
-        {item.employeeName ?? 'Без сотрудника'}
-        {item.authorName ? ' · автор ' + item.authorName : ''}
-      </div>
+      {cardError && (
+        <div className="callout callout-danger" style={{ marginBottom: 16 }}>
+          <div className="t-sm">{cardError}</div>
+        </div>
+      )}
 
-      <div className="grid g2 gap-12 mt-16">
-        <Kv k="Срок подписи" v={item.dueAt ? formatShortDateTime(item.dueAt) : 'без срока'} mono />
-        <Kv k="Осталось" v={left.text} />
-      </div>
+      {!card && !cardError && (
+        <div className="t-sm muted">Загрузка документа…</div>
+      )}
+
+      {card && (
+        <>
+          <div className="t-main">{card.title}</div>
+          <div className="t-xs muted mt-4">
+            {card.summary ?? 'Документ без описания'}
+          </div>
+
+          <div className="grid g2 gap-12 mt-16">
+            <Kv k="Тип" v={card.typeTitle} />
+            <Kv k="Регистрационный номер" v={card.regNumber} mono />
+            <Kv k="Дата документа" v={card.documentDate ? formatDate(card.documentDate) : '—'} />
+            <Kv k="Автор" v={card.authorName ?? '—'} />
+            <Kv k="Сотрудник" v={card.employeeName ?? '—'} />
+            <Kv k="Статус" v={STATUS_TITLE[card.status] ?? card.statusTitle} />
+            <Kv k="Срок подписи" v={item.dueAt ? formatShortDateTime(item.dueAt) : 'без срока'} mono />
+            <Kv k="Осталось" v={left.text} />
+          </div>
+
+          <div className="mt-16">
+            <div className="micro mb-8">Маршрут документа</div>
+            <RouteStepper status={card.status} history={card.history} />
+          </div>
+
+          <div className="mt-16">
+            <div className="micro mb-8">История маршрута</div>
+            <HistoryTimeline history={card.history} />
+          </div>
+        </>
+      )}
 
       <div className="mt-16">
         <div className="micro mb-8">
@@ -288,7 +354,7 @@ function DecisionModal(props: {
         <textarea
           className="textarea"
           style={{ width: '100%' }}
-          rows={4}
+          rows={3}
           value={comment}
           placeholder={approve ? 'Например: оклад соответствует грейду' : 'Что нужно исправить'}
           onChange={(event) => setComment(event.target.value)}
