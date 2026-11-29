@@ -186,7 +186,7 @@ export function RiskDetailPage({ userId }: { userId: number }) {
             )}
           </div>
           <div className="t-xs muted mt-8">
-            Записка оформляется на {detail.fullName}: форма откроется с уже выбранным сотрудником.
+            Форма откроется с уже выбранным сотрудником: {detail.fullName}.
           </div>
         </div>
       </div>

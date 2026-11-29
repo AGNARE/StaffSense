@@ -452,8 +452,8 @@ function MemosForm(props: {
                   employeeId: employeeId ? Number(employeeId) : null
                 })
                   .then((created) => {
-                    props.onNotice('Записка на ' + created.employeeName
-                      + ' создана и отправлена на согласование');
+                    props.onNotice('Записка создана и отправлена на согласование: '
+                      + created.employeeName);
                     props.onCreated();
                     setOpen(false);
                     setStart(''); setEnd(''); setReason(''); setEmployeeId('');
