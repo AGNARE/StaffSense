@@ -3,7 +3,6 @@ import { Shell } from '../components/Shell';
 import { Modal } from '../components/Modal';
 import { api } from '../api';
 import { loadMe } from '../access';
-import { journeyApi } from '../journey-api';
 import { rememberMemoIntent } from '../intent';
 import type { RiskDetail, RiskLevel } from '../types';
 import { formatNumber, formatShortDateTime } from '../format';
@@ -74,9 +73,9 @@ export function RiskDetailPage({ userId }: { userId: number }) {
    *
    * <p>Контракт {@code /api/v1/oneonone} только читает встречи, поэтому
    * создание идёт существующим серверным обработчиком {@code POST /oneonone/new}.
-   * Успех проверяем по расписанию: после создания встреча должна появиться
-   * в {@code /api/v1/oneonone/my} с этой датой — тогда сообщение не врёт,
-   * даже если сессия успела истечь и запрос ушёл на форму входа.
+   * Успех подтверждает flash-сообщение на странице, куда ведёт редирект:
+   * «Встреча 1:1 запланирована!». Проверять по списку «моих» встреч нельзя —
+   * кадровая служба не является участником и встречи там не увидит.
    */
   const scheduleMeeting = () => {
     if (!detail || !meetingAt) {
@@ -86,17 +85,10 @@ export function RiskDetailPage({ userId }: { userId: number }) {
     setMeetingBusy(true);
     setMeetingError(null);
     api.scheduleOneOnOne(detail.userId, target)
-      .then(() => journeyApi.myMeetings(50))
-      .then((meetings) => {
-        const wanted = new Date(target).getTime();
-        const created = meetings.some(
-          (meeting) => meeting.employeeId === detail.userId
-            && meeting.scheduledAt !== null
-            && new Date(meeting.scheduledAt).getTime() === wanted
-        );
-        if (!created) {
+      .then((page) => {
+        if (!page.includes('Встреча 1:1 запланирована')) {
           throw new Error(
-            'Встреча не появилась в расписании: проверьте права на сотрудника и повторите попытку'
+            'Сервер не подтвердил создание встречи. Проверьте права на сотрудника и повторите попытку'
           );
         }
         setMeetingOpen(false);
