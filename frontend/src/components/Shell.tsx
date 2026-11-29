@@ -243,21 +243,32 @@ export function Shell(props: {
       // Сеть могла отвалиться уже после выхода на сервере: в любом случае
       // уводим на форму входа, чтобы сессия не осталась «открытой» на экране.
     }
-    window.location.assign('/login');
+    window.location.assign('/login?logout');
   };
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="sb-head">
-          <a className="sb-brand" href="#/overview" title="StaffSense">
+          {/*
+            Логотип ведёт на корень `#/`, а не на `#/overview`: корень сам
+            выбирает стартовую страницу по правам (обзор для управленческих
+            ролей, кабинет для сотрудника). Раньше ссылка была жёстко на обзор,
+            и сотрудник, нажав логотип, попадал на экран с чужими нулями.
+          */}
+          <a className="sb-brand" href="#/" title="StaffSense — на главную">
             <span className="mark">S</span>
             <span className="nm">StaffSense</span>
           </a>
           <NotificationBell />
         </div>
 
-        <button className="sb-search" type="button" title="Поиск появится позже">
+        {/*
+          Поиск ещё не реализован. Кнопка остаётся на месте (место в шаблоне
+          занято), но disabled: раньше она выглядела рабочей и молча ничего
+          не делала.
+        */}
+        <button className="sb-search" type="button" disabled title="Поиск появится позже">
           <span>Поиск</span>
           <span className="kbd">Ctrl K</span>
         </button>

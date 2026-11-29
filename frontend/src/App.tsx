@@ -85,7 +85,13 @@ type Route =
 const REQUIRED_SCREEN: Record<Route['name'], string | null> = {
   home: null,
   me: null,
-  overview: null,
+  /**
+   * «Обзор» — не личная страница, а управленческая сводка: он читает риски,
+   * а сотруднику `/api/v1/risk` закрыт. Пока экран считался общим, сотрудник
+   * мог открыть `#/overview` (в том числе по логотипу) и увидеть нули вместо
+   * ошибки — экран выглядел рабочим, но данных у роли нет.
+   */
+  overview: 'overview',
   myDay: null,
   journey: null,
   risk: 'risk',

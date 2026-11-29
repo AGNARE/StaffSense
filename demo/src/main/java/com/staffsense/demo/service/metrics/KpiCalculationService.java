@@ -33,7 +33,7 @@ import java.util.List;
  * <p><b>Формула (BR-009, Q-020):</b>
  * <pre>
  *   onTimeRate  = задачи, завершённые не позже dueDate / все завершённые за период
- *   reopenRate  = сумма reopenedCount / число завершённых задач
+ *   reopenRate  = задачи, переоткрытые хотя бы раз / число завершённых задач
  *
  *   если managerRating задан (1..5):
  *     managerNorm = (managerRating - 1) / 4 * 100
@@ -44,6 +44,17 @@ import java.util.List;
  * </pre>
  * Вторая ветка в точности воспроизводит прежнюю формулу, поэтому поведение
  * для сотрудников без оценки руководителя не изменилось.
+ *
+ * <p><b>Почему {@code reopenRate} — доля задач, а не сумма событий:</b>
+ * поле {@code kpi_records.reopen_rate} объявлено как доля 0..1 (CHECK в
+ * {@code V1__baseline_schema.sql}, {@code @Min(0)/@Max(1)} в {@link KpiRecord})
+ * и входит в формулу как {@code 100 - reopenRate*100}. Сумма
+ * {@code reopenedCount} давала число событий: задача, переоткрытая дважды,
+ * при единственной завершённой задаче за период давала 2.0 — больше единицы,
+ * что нарушало ограничение БД и роняло смену статуса задачи в 500. Доля же
+ * задач ограничена единицей по построению: каждая завершённая задача
+ * попадает в числитель не более одного раза, сколько бы раз её ни
+ * переоткрывали.
  */
 @Service
 public class KpiCalculationService {
@@ -101,8 +112,8 @@ public class KpiCalculationService {
                 .count();
         double onTimeRate = (double) onTime / totalDone;
 
-        int totalReopened = periodTasks.stream().mapToInt(Task::getReopenedCount).sum();
-        double reopenRate = (double) totalReopened / totalDone;
+        long reopenedTasks = periodTasks.stream().mapToInt(Task::getReopenedCount).sum();
+        double reopenRate = (double) reopenedTasks / totalDone;
 
         KpiRecord record = kpiRecordRepository
                 .findFirstByUserIdAndPeriodStartAndPeriodEnd(user.getId(), periodStart, periodEnd)
@@ -122,9 +133,17 @@ public class KpiCalculationService {
         record.setKpiScore(kpiScore);
 
         KpiRecord saved = kpiRecordRepository.save(record);
-        log.info("KPI for user {} period {}-{}: score={} (onTime={}, reopen={}, managerRating={})",
-                user.getId(), periodStart, periodEnd, kpiScore, onTimeRate, reopenRate, effectiveRating);
+        log.info("KPI for user {} period {}-{}: score={} (onTime={}, reopen={} [{}/{} tasks], managerRating={})",
+                user.getId(), periodStart, periodEnd, kpiScore, onTimeRate, reopenRate,
+                reopenedTasks, totalDone, effectiveRating);
         return saved;
+    }
+
+    /** Число завершённых задач периода, которые переоткрывались хотя бы раз. */
+    static long countReopenedTasks(List<Task> periodTasks) {
+        return periodTasks.stream()
+                .filter(t -> t.getReopenedCount() != null && t.getReopenedCount() > 0)
+                .count();
     }
 
     /** Пересчёт KPI за текущий календарный месяц. */
@@ -138,6 +157,10 @@ public class KpiCalculationService {
     /**
      * Формула KPI. Вынесена отдельно, чтобы её можно было покрыть тестом
      * без обращения к базе.
+     *
+     * <p>{@code reopenRate} — доля 0..1. Верхняя граница компонента
+     * дополнительно ограничена, чтобы аномальный вход (например, старые
+     * данные из внешнего источника) не давал отрицательный вклад.
      */
     double computeKpiScore(double onTimeRate, double reopenRate, Double managerRating) {
         double onTimeComponent = onTimeRate * 100.0;
