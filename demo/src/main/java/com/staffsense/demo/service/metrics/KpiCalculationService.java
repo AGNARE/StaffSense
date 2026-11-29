@@ -112,7 +112,7 @@ public class KpiCalculationService {
                 .count();
         double onTimeRate = (double) onTime / totalDone;
 
-        long reopenedTasks = periodTasks.stream().mapToInt(Task::getReopenedCount).sum();
+        long reopenedTasks = countReopenedTasks(periodTasks);
         double reopenRate = (double) reopenedTasks / totalDone;
 
         KpiRecord record = kpiRecordRepository
