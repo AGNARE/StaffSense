@@ -1,0 +1,480 @@
+﻿====================================================================================================
+СТИЛИ, ИСПОЛЬЗУЕМЫЕ В ДОКУМЕНТЕ
+====================================================================================================
+  'Normal': 295
+  'List Paragraph': 25
+  'Heading 2': 17
+  'toc 2': 14
+  'toc 1': 9
+  'Heading 1': 8
+  'TOC Heading': 1
+
+====================================================================================================
+ПОСЛЕДОВАТЕЛЬНОСТЬ БЛОКОВ
+====================================================================================================
+[p0001] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Министерство образования и науки Кыргызской Республики
+[p0002] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Кыргызский государственный технический университет
+[p0003] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        им. И. Раззакова
+[p0004] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Факультет информационных технологий
+[p0005] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Кафедра “Программное обеспечение компьютерных систем”
+[p0010] <Normal> align=CENTER (1) sz=72.0 font=Times New Roman bold=True ind_first=None sp_before=None sp_after=None line=1.0 
+        ОТЧЁТ
+[p0011] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Дисциплина: «Процесс проектирования и разработки ПО»
+[p0012] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=1.0 
+        Тема: «Автоматизированная информационная система для салона красоты «Шарм»».
+[p0020] <Normal> align=RIGHT (2) sz=14.0 font=Times New Roman bold=None ind_first=571500 sp_before=None sp_after=None line=1.0 
+        Выполнили: студентки группы
+[p0021] <Normal> align=RIGHT (2) sz=14.0 font=Times New Roman bold=None ind_first=571500 sp_before=None sp_after=None line=1.0 
+        ПИ-3-18      Арыкова Ж.
+[p0022] <Normal> align=RIGHT (2) sz=14.0 font=Times New Roman bold=None ind_first=571500 sp_before=None sp_after=None line=1.0 
+        Ибраимова А.
+[p0023] <Normal> align=RIGHT (2) sz=14.0 font=Times New Roman bold=None ind_first=571500 sp_before=None sp_after=None line=1.0 
+        Проверила: Мукашова Ж.С.
+[p0026] <Normal> align=None sz=14.0 font=Times New Roman bold=True ind_first=449580 sp_before=None sp_after=None line=1.0 
+        Бишкек 2020
+[p0027] <TOC Heading> align=CENTER (1) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Оглавление
+[p0028] <toc 1> align=None sz=None font=Times New Roman bold=True ind_first=None sp_before=None sp_after=None line=None FIELD
+        1.	Введение	3
+[p0029] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        Описание предметной области и бизнес-требований	3
+[p0030] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        2. Планирование работ над проектом	5
+[p0031] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        3. Анализ и формирование требований к программному обеспечению	6
+[p0032] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        3.1. Функциональные требования	6
+[p0033] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        Описание диаграммы Use Case	8
+[p0034] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        3.2.  Нефункциональные требования	8
+[p0035] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        4. Обзор аналогов	10
+[p0036] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5. Проектирование	11
+[p0037] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5.1. Выбор модели системы (автономная, распределенная, клиент- серверная, «толстый клиент», «тонкий клиент»)	11
+[p0038] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5.2. Построение статической структуры программы	12
+[p0039] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        Описание диаграммы классов	13
+[p0040] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5.3. Алгоритмическое проектирование	16
+[p0041] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5.4. Проектирование структуры данных	20
+[p0042] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        5.5. Разработка пользовательского интерфейса	21
+[p0043] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        6. Реализация	23
+[p0044] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        6.1. Выбор языка программирования	23
+[p0045] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        6.2. Диаграмма компонентов	23
+[p0046] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        6.3. Диаграмма развертывания	24
+[p0047] <toc 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        6.4. Описание работы программы (скриншоты)	25
+[p0048] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        7. Расчет стоимости программы	45
+[p0049] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        8. Используемая литература.	47
+[p0050] <toc 1> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None FIELD
+        Приложение 1. Код программы	47
+[p0060] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=0 sp_after=None line=None 
+        Введение
+[p0061] <Heading 2> align=CENTER (1) sz=None font=Times New Roman bold=None ind_first=360045 sp_before=0 sp_after=None line=None 
+        Описание предметной области и бизнес-требований
+[p0062] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Предметом исследования является автоматизированная информационная система администрирования и управления закупками салона красоты «Шарм».  Автоматизированная информационная система  «Glamourix» - система, разрабатываемая с целью упрощения деятельности сотрудников администрации женского салона красоты «Шарм» в городе Бишкек. Данный салон красоты работает в сфере оказания услуг уже на протяжении 22 
+[p0063] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        В связи с недавним улучшением технического оснащения салона, руководство приняло решение о внедрении автоматизированной информационной системы, которая должна выполнять ряд поставленных задач:  минимизировать расходы по времени, затрачиваемые на ведение вручную журнала с записями о клиентах; облегчить процесс записи клиентов на процедуры; сохранять контактные данные клиентов салона и т.п.
+[p0064] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Данная система будет эксплуатироваться администраторами салона красоты, которые на данный момент фиксируют все записи в бумажном варианте, что, безусловно, сказывается на организационной части работы салона «Шарм».
+[p0065] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Проблемы заказчика
+[p0066] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=True ind_first=None sp_before=None sp_after=0 line=None 
+        При обработке больших объемов данных вручную в следствие отсутствия автоматизированной системы у салона красоты возникают явные проблемы, связанные с:
+[p0067] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        проявлением человеческого фактора, который в данном случае может привести к ошибкам при создании записей клиентов на процедуры, и, следовательно, при создании отчетов на основании полученных данных. Также, наличие этого фактора допускает непрозрачность деятельности салона;
+[p0068] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        увеличением затрат на время выполнения необходимых операций, что может очевидным образом негативно отразиться на работе салона;
+[p0069] <Normal> align=JUSTIFY (3) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Таким образом, исходя из актуальности и выявленной проблематики, можно сделать вывод о целесообразности разработки системы, которая позволит повысит эффективность работы салона «Шарм».
+[p0072] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Цели:
+[p0073] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Целями разработки данной системы являются:
+[p0074] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        упрощение работы администратора;
+[p0075] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        уменьшение временных затрат ;
+[p0076] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        обеспечение «прозрачности» продаж косметических средств;
+[p0077] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        упрощение процесса отслеживания закупленных косметических средств, предназначенных для продаж;
+[p0078] <List Paragraph> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        снизить затраты на оплату труда персонала.
+[p0079] <List Paragraph> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Назначения:
+[p0080] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=0 sp_before=None sp_after=None line=None 
+        Автоматизация процесса записи клиентов на предоставляемые салоном услуги индустрии красоты;
+[p0081] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=0 sp_before=None sp_after=None line=None 
+        Ведение учета и контроля выполненных мастерами услуг;
+[p0082] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=0 sp_before=None sp_after=None line=None 
+        Автоматизация процессов закупки и продажи косметических услуг;
+[p0083] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=0 sp_before=None sp_after=None line=None 
+        Ведение учета клиентов, предоставляемых услуг, мастеров салона;
+[p0084] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=0 sp_before=None sp_after=None line=None 
+        Автоматическое формирование отчетов.
+[p0085] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Основным назначением системы является автоматизация деятельности салона красоты «Шарм», что повысит качество бизнес-процессов салона.
+[p0105] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        2. Планирование работ над проектом
+[p0106] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Итак, после того как была изучена предметная область, а также определены цели и назначения создания автоматизированной информационной системы «Glamourix», необходимо разработать план работ над проектом для эффективного распределения временных и трудовых ресурсов, а также для отслеживания своевременности выполнения поставленных задач.
+[p0107] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Ниже представлена диаграмма Ганта , являющаяся одним из методов планирования проектов.
+[p0110] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.1. Диаграмма Ганта
+[p0111] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Диаграмма Ганта была спроектирована в  Microsoft Project 2013— программе управления проектами. Как видно из диаграммы, разработка данного проекта начинается с 09.09.2020 и длится до 17.12.2020.  За этот период должны быть реализованы все вышеперчисленные задачи, которые были разделены на две основные суммарные задачи. Завершающей вехой является предосталвение отчета (пояснительной записки).
+[p0118] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        3. Анализ и формирование требований к программному обеспечению
+[p0119] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        3.1. Функциональные требования
+[p0120] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=270510 sp_before=None sp_after=None line=None 
+        Разрабатываемая нами программа должна обеспечивать возможность выполнения следующих функций:
+[p0121] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Аутентификация пользователей (проверка введенных логина и пароля). В случае, если аутентификация прошла успешно, провести авторизацию;
+[p0122] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Добавление, удаление и изменение данных:
+[p0123] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        сотрудников салона (мастеров). Помимо ФИО, контактных данных и категории мастера необходимо предусмотреть выбор графика его работы;
+[p0124] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        клиентов. Производится разделение клиентов на 3 категории: обычные клиенты, VIP и мастера. От категории клиента зависят наценка на косметический товар при продаже и наценка на предоставляемую услугу;
+[p0125] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        предоставляемых услуг. Услуги также делятся на категории.
+[p0126] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Возможность записи клиента на определенные процедуры. При этом необходимо вывести только тех мастеров, которые предоставляют данный тип услуги и чей рабочий день совпадает с выбранной клиентом датой. Затем также необходимо учесть свободен ли данный мастер в заданное время (часы, минуты). Вывести сообщение, в случае, когда производится попытка записи клиента на время, которое уже  занято;
+[p0127] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Добавление комментариев к данным клиента ( в случае наличия аллергии на определенные косметические средства  и т.д.);
+[p0128] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Вывода графика и расписания работы мастера на заданную дату. Мастера салона работают по графику 1/1;
+[p0129] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        При продаже косметического средства необходимо проверить наличие данного товара на складе в данном количестве. В случае отсутствия необходимого объема вывести соответствующее сообщение. Если товара достаточно, то необходимо произвести продажу с учетом наценки на товар;
+[p0130] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Выдачу чека при продаже косметических средств клиенту;
+[p0131] <List Paragraph> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Сохранение данных о закупленных косметических средствах. Если товар, который необходимо закупить, уже числится на складе, то нет необходимости создавать новую запись в БД по данному товару.
+[p0136] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.2. Диаграмма вариантов использования (Use Case)
+[p0138] <Heading 2> align=CENTER (1) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Описание диаграммы Use Case
+[p0139] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Краткое описание актера и прецендентов системы салона красоты «GlamuorIX»:
+[p0140] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Администратор - это человек, который может вести запись клиентов на процедуру, редактировать данные клиентов/мастеров/процедур, осуществлять продажу косметических средств, выдать чек, просматривать отчеты по записям на процедуру и отчеты по продажам, с помощью проектируемой нами системы.
+[p0141] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Авторизация- этот прецендент запускается при входе в систему.
+[p0142] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Запись клиентов на процедуры- этот прецендент запускается администратором для записи клиента на процедуры. Он состоит из ввода ФИО, выбора услуги, выбора мастера, ввода даты и времени записи и просмотра расписания мастера.
+[p0143] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Редактирование записей на процедуры- этот прецендент используется администратором в случае необходимости изменения каких-либо данных в записях.
+[p0144] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Работа с БД клиентов/Работа с БД мастеров/Работа с БД услуг- данные преценденты используются администратором чтобы добавить/изменить/удалить данные о клиентах/мастерах/услугах.
+[p0145] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Фиксирование поступления товаров- этот прецендент запускается администратором для добавления записей о новых поступлениях товаров.
+[p0146] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Просмотр списка имеющихся косметических средств- этот прецендент запускается админстратором для просмотра информации о косметических средствах, имеющихся в салоне красоты.
+[p0147] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Продажа косметических средств- данный прецендент используется администратором для оформления продажи товара. Он включает в себя формирование чека.
+[p0148] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        3.2.  Нефункциональные требования
+[p0149] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        В качестве устройства ввода могут использоваться мышь, клавиатура или экранная клавиатура. Программный продукт должен иметь удобный пользовательский интерфейс. Он должен обеспечивать наглядное, интуитивно понятное представление структуры размещенной информации, быстрый и логичный переход к соответствующим разделам системы. Навигационные элементы интерфейса системы должны обеспечивать однозначное п
+[p0150] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Экранные формы должны проектироваться с учетом требований унификации:
+[p0151] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        – все экранные формы пользовательского интерфейса должны быть выполнены в едином графическом дизайне, с одинаковым расположением основных элементов управления и навигации;
+[p0152] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        – для обозначения сходных операций должны использоваться сходные графические значки, кнопки и другие управляющие (навигационные) элементы. Термины, используемые для обозначения типовых операций (добавление информационной сущности, редактирование поля данных), а также последовательности действий пользователя при их выполнении, должны быть унифицированы;
+[p0153] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        – внешнее поведение сходных элементов интерфейса (реакция на наведение указателя «мыши», переключение фокуса, нажатие кнопки) должны реализовываться одинаково для однотипных элементов.
+[p0154] <Normal> align=JUSTIFY (3) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Система рассчитана на большой срок эксплуатации и будет работать до ее замены на новую версию.
+[p0155] <Normal> align=JUSTIFY (3) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Разрабатываемое ПО должно иметь соответствующий уровень надежности. Система должна:
+[p0156] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        -  производить авторизацию пользователей (администраторов) и контроль доступа. Защищённая часть системы должна использовать "слепые" пароли (при наборе пароля его символы заменяются одним типом символов);
+[p0157] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        - предусмотреть контроль вводимой администратором информации. Выводить сообщения при не корректно введенных данных.
+[p0158] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        Для нормальной эксплуатации разрабатываемой системы должно быть обеспечено бесперебойное питание ПЭВМ. При эксплуатации система должна быть обеспечена соответствующая стандартам хранения носителей и эксплуатации ПЭВМ температура и влажность воздуха. Периодическое техническое обслуживание используемых технических средств должно проводиться в соответствии с требованиями технической документации изго
+[p0159] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        Программное обеспечение должно восстанавливать свое функционирование при корректном перезапуске аппаратных средств. Должна быть предусмотрена возможность организации ручного резервного копирования данных системы.	Все пользователи системы должны соблюдать правила эксплуатации электронной вычислительной техники. Квалификация персонала и его подготовка к работе с АИС должны быть на уровне уверенного 
+[p0160] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        Для эксплуатации АС Кадры определены следующие роли:
+[p0161] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        - администратор;
+[p0162] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        - директор салона.
+[p0163] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        Система должна производить расчеты (расчет суммы при продаже товаров, расчет стоимости предоставленных услуг клиенту и тд) не более 5 секунд.  Время отклика системы не должно превышать 1 минуты. Время формирования отчетов по всем продажам определяется их объемом и может занимать продолжительное время.
+[p0164] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=1.0 
+        Система поддерживает возможность расширения, а также является полностью кроссплатформенной. АИС имеет возможность дальнейшей модернизации как программного обеспечения, так комплекса технических средств.
+[p0165] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        4. Обзор аналогов
+[p0166] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        В ходе изучения предметной области было рассмотрено несколько аналогов данной системы. На сегодняшний день множество салонов красоты уже используют подобные системы для снижения издержек и более рационального расходования имеющихся в распоряжении финансовых средств, косметическое средств и трудовых ресурсов.  Например, это системы:
+[p0168] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Выше представлены 3 наиболее популярных сервиса для салонов красоты. Наиболее очевидным недостатком для салона «Шарм» является тот факт, что подавляющее большинство подобных систем зависят от подключения к интернету. Разрабатываемая нами система этого не требует.  	Также одним из назначений системы является автоматизация процессов закупки и продажи косметических услуг,  а также составление чека пр
+[p0169] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Помимо этого, как известно, мастера салона работают по графику 1/1. Преимуществом нашей системы является автоматическое формирование графика в зависимости от смены. Нет необходимости в ручную вводить рабочие дни недели мастера. Наличие подобного способа формирования графика в дальнейшем при выборе желаемой даты записи клиента на процедуру позволит вывести только тех мастеров данного профиля, чей р
+[p0170] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        И наконец,  АИС «Glamourix» имеет удобный и интуитивно понятный пользовательский интерфейс, что также выделяет его среди многих других подобных систем.
+[p0172] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=0 sp_after=None line=None 
+        5. Проектирование
+[p0173] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=0 sp_after=None line=None 
+        5.1. Выбор модели системы (автономная, распределенная, клиент- серверная, «толстый клиент», «тонкий клиент»)
+[p0174] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=228600 sp_before=None sp_after=None line=None 
+        Модель системы – автономная. При использовании этой модели база данных располагается на одном компьютере, который может даже не иметь поддержки сети и работать автономно. В этом случае работа с базой данных возможна только локально. Так как  салон красоты не имеет филиалов, то выбор именно этой модели является обоснованным. Однако, если салон откроет филиалы, то центральный компьютер будет подключ
+[p0176] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        5.2. Построение статической структуры программы
+[p0178] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.3. Диаграмма классов
+[p0180] <Heading 2> align=CENTER (1) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Описание диаграммы классов
+[p0181] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.3 показывает диаграмму классов.  Диаграмма классов (class diagram) служит для представления статической структуры модели системы в терминологии классов объектно-ориентированного программирования. Предоставленная диаграмма классов отражает, в частности, различные взаимосвязи между отдельными сущностями предметной области, а также описывает их внутреннюю структуру и типы отношений.  В дальнейшем
+[p0182] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Итак, нами было рассмотрено 9 классов и были определены типы отношений между ними.  Например, экземпляры класса «Запись» зависят от экзмепляра класса «Клиент» ( желаемой услуги, предпочтительной даты и времени) , от экзмепляра класса  «Мастер» ( его графика работы) и от экзмепляра класса  «Услуга» ( оказывается ли такая услуга в салоне). То есть «Запись» находится в отношении зависимости от классо
+[p0185] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.4. Диаграмма последовательности
+[p0188] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.5. Диаграмма последовательности
+[p0189] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=True ind_first=None sp_before=None sp_after=None line=None 
+        Описание диаграммы последовательности
+[p0190] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Диаграмма последовательности была разработана на основании диаграммы классов. Диаграммы последовательностей  нужно использовать для уточнения диаграмм прецедентов, более детального описания логики сценариев использования. Диаграмма последовательности содержит объекты, которые взаимодействуют в рамках сценария, сообщения, которыми они обмениваются, и возвращаемые результаты, связанные с сообщениями
+[p0191] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Сообщения (вызовы методов) - обозначаются  линиями со стрелками. Возвращаемые результаты - пунктирными линиями со стрелками.  Прямоугольники на вертикальных линиях под каждым из объектов показывают "время жизни" (фокус) объектов.
+[p0192] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Итак, мы рассмотрели 6 объектов (Рис.4): Администратор, Авторизация, БД услуг, БД клиентов, БД мастеров, БД запись.  На Рис.5 отображено 4 объекта: Администратор, Поставщик, Закупка, Продажа. Эта диаграмма показывает процесс продажи или закупки клсметических средств. Блок альтернативных выборов состоит из 2 вариантов: продажа и покупка. Выбор осуществляет администратор. В зависимости от его выбора
+[p0193] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        На Рис.4 показан процесс авторизации (проверки логина и пароля) администратора. Так же выполняется проверка корректности ввведенных данных, и в зависимости от результата проверки выводится сообщение и система вновь запрашивает логин и пароль, что обусловлено наличием циклического блока.  При корректно введенных данных система предоставляет доступ к осуществлению основных функций. Администратор выб
+[p0194] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        5.3. Алгоритмическое проектирование
+[p0196] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.6. Диаграмма деятельности (вход в систему)
+[p0198] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.7. Диаграмма деятельности (работа с косметическими средствами)
+[p0201] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.8. Диаграмма деятельности (запись клиента на процедуру)
+[p0202] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=True ind_first=None sp_before=None sp_after=None line=None 
+        Описание диаграммы деятельности
+[p0203] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Рисунок 6 Диаграмма деятельности (вход в систему) описывает прецендент Авторизация. Авторизация пользователя(администратора) включает ввод логина и пароля. Далее происходит аутентификация. В случае правильности ввода логина и пароля, система производит авторизацию пользователя, т.е. предоставление доступа к системе. После успешного прохождения всех проверок, для администратора открывается главное 
+[p0204] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Рисунок 7 Диаграмма деятельности (работа с косметическими средствами) описывает сразу 2 прецендента Фиксирование поступления товаров и Продажа косметических средств. Фиксирование поступления товаров начинается с добавления данных о поступивших товарах. Он включает в себя заполнение необходимых полей на форме. Далее на форме администратору предоставляется возможность продажи косметических средств. 
+[p0205] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Рисунок 8 Диаграмма деятельности (запись клиента на процедуру) описывает прецендент Запись клиентов на поцедуры. Он включает ввод ФИО клиента, выбора процедуры, мастера, просмотра расписания работы выбранного мастера, ввода даты и времени записи. Также здесь администатор имеет возможность редактирования записей.
+[p0206] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=449580 sp_before=None sp_after=None line=None 
+        Запись клиентов на процедуру начинается, когда администратор на главном меню выбирает опцию «Запись».
+[p0207] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        5.4. Проектирование структуры данных
+[p0209] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.9. Диаграмма БД
+[p0211] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        5.5. Разработка пользовательского интерфейса
+[p0212] <Normal> align=JUSTIFY (3) sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Сначала нам необходимо сориентироваться в элементах будущего интерфейса. Для этого мы определили задачи, исследовали предметную область, аудиторию и то, как она пользуется продуктом.
+[p0213] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Перед тем как приступать к созданию пользовательского интерфейса  мы  разработали несколько прототипов (шаблонов) для выбора наиболее подходящего варианта UI. Один из вариантов предоставлен ниже:
+[p0215] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 10. Форма «Авторизации»
+[p0218] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 11. Главное меню программы
+[p0221] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 12. Форма «Клиенты»
+[p0223] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 13. Форма «График работы мастера»
+[p0224] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Прототипы разработаны на Moqups.
+[p0225] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        На основании созданных нами прототипов в дальнейшем будет спроектирован итоговый (окончательный) вид пользовательского интерфейса.
+[p0226] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        6. Реализация
+[p0227] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        6.1. Выбор языка программирования
+[p0228] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=None line=None 
+        В качестве языка программирования был выбран язык Java - строго типизированный объектно-ориентированный язык программирования общего назначения.  В качестве среды разработки выступает NetBeans IDE — свободная интегрированная среда разработки приложений (IDE) на языках программирования Java, Python, PHP, JavaScript, C, C++ и тд. Подобный  выбор обусловлен щироким спектром предоставляемых данной сре
+[p0229] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        6.2. Диаграмма компонентов
+[p0232] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.14. Диаграмма компонетов
+[p0233] <Heading 2> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None 
+        6.3. Диаграмма развертывания
+[p0236] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.15. Диаграмма развертывания
+[p0239] <Heading 2> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        6.4. Описание работы программы (скриншоты)
+[p0241] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.1. Форма Авторизации
+[p0242] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Данная выше форма выводится при запуске программы.
+[p0244] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.2. Пример ввода логина и пароля
+[p0246] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.3. Пример вывода сообщения при неправильном вводе пароля
+[p0249] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 4. Пример вывода сообщения при правильном вводе пароля
+[p0251] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 5. Главное меню программы
+[p0254] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 6. Форма для записи на процедуру
+[p0256] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 7. Форма для записи на процедуру. Пример поиска клиента
+[p0259] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 8. Форма для записи на процедуру. Пример поиска клиента
+[p0262] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 9. Форма для записи на процедуру. Пример поиска клиента
+[p0265] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 10. Форма для записи на процедуру. Пример поиска клиента
+[p0268] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 11. Форма для работы с данными клиентов
+[p0271] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 12. Форма для работы с данными клиентов. Пример добавления данных нового клиента
+[p0277] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.13. Форма для работы с данными мастеров
+[p0280] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 14. Форма вывода графика работ
+[p0282] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 15. Форма для работы с данными мастеров. Пример добавления данных нового мастера
+[p0284] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 16. Форма для работы с данными мастеров. Вывод сообщения при успешном добавлении
+[p0287] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 17. Форма для работы с данными мастеров
+[p0290] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис.18. Форма для работы с процедурами
+[p0292] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 19. Форма для работы с косметическими средствами
+[p0294] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 20. Форма для работы с косметическими средствами. Пример добавления нового товара
+[p0297] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 21. Форма для работы с косметическими средствами. Вывод сообщения при успешном добавлении
+[p0300] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 22. Форма для работы с косметическими средствами
+[p0303] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 23. Форма для работы с данными поставщиков
+[p0306] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 24. Форма для продажи товара
+[p0309] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 25. Форма для продажи товара. Пример продажи
+[p0312] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 26. Форма для продажи товара. Вывод сообщения при недостаточном количестве товара на складе
+[p0315] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 27. Форма для продажи товара
+[p0317] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 28. Форма для продажи товара. Пример вывода сообщения при успешной продаже товара
+[p0320] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 29. Пример формирования чека
+[p0323] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 30. Форма для выбора отчетов для вывода
+[p0326] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 31. Пример формирования отчета по записям на процедуры
+[p0329] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 32. Пример формирования отчета по продажам косметических средств
+[p0332] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Рис. 33. Вывод диалогового окна при попытке выхода из программы
+[p0338] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        7. Расчет стоимости программы
+[p0339] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Для расчета стоимости программы мы воспользовались COCOMO- Constructive Cost Model (конструктивная модель стоимости) – это способ оценки стоимости разработки программного обеспечения, разработанная Барри Боэмом.
+[p0340] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Базовый уровень рассчитывает трудоемкость и стоимость разработки как функцию от размера программы. Размер выражается в оценочных тысячах строк кода KLoC - kilo lines of code.
+[p0341] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Ссылка на сайт, на котором проводились расчеты:
+[p0342] <Normal> align=JUSTIFY (3) sz=None font=None bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        http://softwarecost.org/tools/COCOMO/
+[p0343] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        В целом, COCOMO применим к трем классам проектов разработки ПО:
+[p0344] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Органический (Organic mode) – маленькие команды с хорошим опытом работы и не жесткими требованиями к разработке
+[p0345] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Полуразделенный вид (Intermediate / Semi-detached mode) – средние по размеру команды со смешанным опытом разработки и со смешанными требованиями (как жесткими, так и нет).
+[p0346] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Встроенный вид (Intered / Embedded mode) – разрабатываются с учетом множества жестких ограничений (по аппаратному, программному, операционному обеспечению и т.д.)
+[p0347] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Разрабатываемая нами система относится к органическому классу проектов разработки ПО, так как разработка проводится в команде из 2 человек, и в требованиях к разработке нет жестких ограничений.
+[p0348] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Итак, всего   было написано 4640 строк кода:
+[p0350] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Рис.1
+[p0351] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        В качестве метода определения размера программного обеспечения был выбран: «Исходные строки кода».
+[p0353] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Рис.2
+[p0354] <Normal> align=JUSTIFY (3) sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=0 line=None 
+        Далее были определены уровни сложности продукта, языка и набора инструментов , ограничения времени, сплоченности команды, требуемой надежности программного обеспечения и многих других показателей.
+[p0357] <Normal> align=CENTER (1) sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Рис.3 Результаты расчета
+[p0359] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        И наконец, результат произведенных вычислений:
+[p0360] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Затраты на разработку программного обеспечения (разработка и конструирование)= 15,5 человеко-месяцев
+[p0361] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        График = 11,8 месяцев
+[p0362] <Normal> align=None sz=14.0 font=Times New Roman bold=True ind_first=360045 sp_before=None sp_after=0 line=None 
+        Стоимость = 1547 долларов США
+[p0363] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Общий эквивалентный размер = 4640 SLOC
+[p0364] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=360045 sp_before=None sp_after=0 line=None 
+        Коэффициент корректировки усилий (EAF) = 1,04
+[p0365] <Heading 1> align=None sz=None font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        8. Используемая литература.
+[p0366] <Normal> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None 
+        https://www.livebusiness.ru/tools/salon/
+[p0367] <Normal> align=None sz=None font=None bold=None ind_first=None sp_before=None sp_after=None line=None 
+        https://beautyprosoftware.com/ru/
+[p0368] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Михеев А.Г. Системы управления бизнес-процессами и административными регламентами / А.Г. Михеев. - М.: ДМК, 2016. - 336 c.
+[p0369] <Normal> align=None sz=14.0 font=Times New Roman bold=None ind_first=None sp_before=None sp_after=None line=None 
+        Лабаджян М.Г. Кадровая политика и кадровое планирование. Учебник и практикум для академического бакалавриата; СПб. [и др.] : Питер - Москва, 2016. - 444 c.
+
+====================================================================================================
+ИТОГО: абзацев с текстом=369, таблиц=0, рисунков=0, слов(грубо)=3000
+====================================================================================================
+
+КОЛОНТИТУЛЫ / СЕКЦИИ:
+  section 0: page 7560310x10692130, margins L1080135 R539750 T720090 B720090, header_dist=449580, footer_dist=449580
+      header: ''  linked=False has_field=False
+      footer: '2'  linked=False has_field=True
+  section 1: page 10692130x7560310, margins L720090 R720090 T540385 B1080135, header_dist=450215, footer_dist=450215
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+  section 2: page 7560310x10692130, margins L1080135 R539750 T720090 B720090, header_dist=449580, footer_dist=449580
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+  section 3: page 10692130x7560310, margins L720090 R720090 T540385 B1080135, header_dist=450215, footer_dist=450215
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+  section 4: page 7560310x10692130, margins L1080135 R539750 T720090 B720090, header_dist=449580, footer_dist=449580
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+  section 5: page 10692130x7560310, margins L720090 R720090 T540385 B1080135, header_dist=450215, footer_dist=450215
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+  section 6: page 7560310x10692130, margins L1080135 R539750 T810260 B720090, header_dist=449580, footer_dist=449580
+      header: ''  linked=True has_field=False
+      footer: '2'  linked=True has_field=True
+
+CORE PROPERTIES: User | 
+
+TOC field present: True
+PAGEREF count: 23
