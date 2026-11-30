@@ -252,6 +252,70 @@ def featurepath():
     save(fig, "featurepath.png")
 
 
+# --------------------------------------------------------------- путь оценки
+def risk_pipeline():
+    """Схема «признаки → очки риска → процент → уровень».
+
+    Числа на схеме не рисуются: веса нормированных признаков не переводятся
+    в «проценты» без масштабирования, поэтому здесь только формулы и то,
+    что действительно зафиксировано в коде (порог из настроек, тайм-аут,
+    пометка HEURISTIC).
+    """
+    fig, ax = plt.subplots(figsize=(11.4, 4.2))
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 42)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub="", fill="#FFFFFF", edge=RULE,
+            tcol=INK, subsize=10.5, dashed=False):
+        ax.add_patch(FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.35,rounding_size=1.2",
+            linewidth=1.1, edgecolor=edge, facecolor=fill, zorder=2,
+            linestyle=(0, (4, 3)) if dashed else "solid"))
+        ax.text(x + w / 2, y + h / 2 + (2.3 if sub else 0), title,
+                ha="center", va="center", fontsize=12.5, color=tcol, zorder=3)
+        if sub:
+            ax.text(x + w / 2, y + h / 2 - 2.8, sub, ha="center", va="center",
+                    fontsize=subsize, color=MUTED, zorder=3, linespacing=1.4)
+
+    def arrow(x1, y1, x2, y2):
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>",
+                                     mutation_scale=13, linewidth=1.1,
+                                     color=MUTED, zorder=1))
+
+    # ── четыре шага расчёта ──────────────────────────────────────────
+    box(1.5, 17.5, 21.5, 14.0, "7 признаков",
+        "оклад · нагрузка · KPI\nстаж · опросы · 1:1 · переработки",
+        fill="#F4F6F9")
+    arrow(23.4, 24.5, 28.0, 24.5)
+    box(28.5, 17.5, 20.0, 14.0, "Очки риска",
+        "z = b₀ + Σ bᵢ·xᵢ\nлогит, веса выучены", fill="#F4F6F9")
+    arrow(48.9, 24.5, 53.4, 24.5)
+    box(54.0, 17.5, 19.0, 14.0, "Процент",
+        "100·σ(z) = 100/(1+e⁻ᶻ)\nшкала 0–100", fill="#F4F6F9")
+    arrow(73.4, 24.5, 77.9, 24.5)
+    box(78.5, 17.5, 20.0, 14.0, "Уровень",
+        "< 33 · 33–66 · ≥ 66\nпорог из настроек (BR-007)")
+
+    # подписи над шагами
+    for x, text in [(12.2, "нормировка в [0; 1]"),
+                    (38.5, "700 синтетических записей"),
+                    (63.5, "сигмоида"),
+                    (88.5, "порог — к проценту")]:
+        ax.text(x, 33.4, text, ha="center", va="bottom", fontsize=10, color=MUTED)
+
+    # ── две оговорки под схемой ──────────────────────────────────────
+    box(1.5, 2.6, 47.0, 10.4, "Объяснение рядом с баллом",
+        "дефицит признака × 100, топ-3;\nвес используется только для знака",
+        edge=TEAL, subsize=10.0, dashed=True)
+    box(50.5, 2.6, 48.0, 10.4, "Если ML не ответил за 2,0 с",
+        "эвристика, источник HEURISTIC;\nподмена без пометки запрещена (BR-006)",
+        edge=TEAL, subsize=10.0, dashed=True)
+
+    fig.tight_layout()
+    save(fig, "risk-pipeline.png")
+
+
 # --------------------------------------------------------------- скриншоты
 def crops():
     shots = ROOT / "docs" / "screens"
@@ -300,5 +364,6 @@ if __name__ == "__main__":
     ablation()
     tests()
     featurepath()
+    risk_pipeline()
     crops()
     collect()

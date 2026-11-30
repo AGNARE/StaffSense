@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Генератор офлайн-HTML защиты StaffSense.
 
 Один файл: изображения встроены base64, внешних ссылок нет.
@@ -294,7 +294,7 @@ def s_img_full(s):
 
 def s_img_wide(s):
     out = [slide_open(), head_html(s)]
-    iw = 9.7
+    iw = s.get("img_w", 9.7)
     ih = iw / aspect(s["image"])
     ix = ML + (CW - iw) / 2
     out.append(image_html(s["image"], ix, 1.80, w=iw))
@@ -305,6 +305,36 @@ def s_img_wide(s):
         cy = y + (i // 2) * 0.52
         out.append(f'<div class="wbullet" style="{box(cx, cy, colw, 0.5)}">'
                    f'<span class="dash">—</span> {esc(item)}</div>')
+    out.append(foot_html(s))
+    out.append("</section>")
+    return "".join(out)
+
+
+def s_cards(s):
+    """Карточки «сделано / проектное решение» — та же геометрия, что в PPTX."""
+    out = [slide_open(), head_html(s)]
+    cards = s["cards"]
+    n = len(cards)
+    gap = 0.34
+    cw = (CW - gap * (n - 1)) / n
+    ch = 3.15 if n <= 2 else 2.70
+    y0 = 1.98
+    for i, card in enumerate(cards):
+        design = card.get("kind") == "design"
+        edge = ACCENT if design else RULE
+        accent = ACCENT if design else TEAL
+        style = (f"border:1px {'dashed' if design else 'solid'} {edge};"
+                 f"border-top:5px solid {accent};")
+        items = "".join(f'<p class="citem"><span class="dash">—  </span>{esc(it)}</p>'
+                        for it in card["items"])
+        out.append(
+            f'<div class="card" style="{box(ML + i * (cw + gap), y0, cw, ch)};{style}">'
+            f'<div class="ctag" style="color:{accent}">'
+            f'{esc(card["tag"].upper())}</div>'
+            f'<div class="chead">{esc(card["head"])}</div>'
+            f'{items}</div>')
+    if s.get("bullets"):
+        out.append(bullets_html(s["bullets"], ML, y0 + ch + 0.24, CW - 0.3, 14.5, 9))
     out.append(foot_html(s))
     out.append("</section>")
     return "".join(out)
@@ -399,6 +429,8 @@ def render_slide(s):
         return s_img_full(s)
     if lay == "img_wide":
         return s_img_wide(s)
+    if lay == "cards":
+        return s_cards(s)
     if lay == "shots":
         return s_shots(s)
     if lay == "table":
@@ -457,7 +489,10 @@ html,body{margin:0;height:100%;background:#0B1524;overflow:hidden;
 .metric .l{font-size:15px;color:#5C6775;margin-top:7px}
 .pic{position:absolute;border:1px solid #D9DFE7;object-fit:fill}
 .cap{font-size:14px;color:#5C6775;line-height:1.15}
-.under{font-size:18.5px}
+.card{background:#fff;padding:12px 15px 10px;position:absolute}
+.ctag{font-size:12.5px;font-weight:700;letter-spacing:.11em;line-height:1.1}
+.chead{font-size:19.3px;font-weight:700;color:#0B1524;margin:6px 0 9px;line-height:1.1}
+.citem{font-size:16px;line-height:1.2;color:#0B1524;margin:0 0 8px}.under{font-size:18.5px}
 .wbullet{font-size:18px;line-height:1.15}
 .colitem{font-size:17.3px;line-height:1.15}
 .thead{position:absolute;display:flex}

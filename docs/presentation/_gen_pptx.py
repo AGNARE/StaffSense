@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Генератор PPTX защиты StaffSense (16:9, белая тема, Fade на всех слайдах).
 
 Запуск:
@@ -18,6 +18,7 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.dml import MSO_LINE
 from pptx.util import Emu, Inches, Pt
 
 HERE = Path(__file__).resolve().parent
@@ -298,7 +299,7 @@ def slide_img_wide(prs, s):
     sl = blank(prs)
     header(sl, s)
     aspect = _aspect(s["image"])
-    iw = 9.7
+    iw = s.get("img_w", 9.7)
     ih = iw / aspect
     ix = ML + (CW - iw) / 2
     picture(sl, s["image"], ix, 1.80, w=iw)
@@ -481,6 +482,64 @@ def slide_img_full(prs, s):
     return sl
 
 
+def slide_cards(prs, s):
+    """Карточки «сделано / проектное решение»: цветная полоса и рамка несут смысл.
+
+    Сделано — сплошная серая рамка и зелёная полоса; проектное решение —
+    пунктирная синяя рамка и синяя полоса. Так кадр нельзя прочитать как
+    «всё уже работает», даже мельком.
+    """
+    sl = blank(prs)
+    header(sl, s)
+    cards = s["cards"]
+    n = len(cards)
+    gap = 0.34
+    cw = (CW - gap * (n - 1)) / n
+    ch = 3.15 if n <= 2 else 2.70
+    y0 = 1.98
+    for i, card in enumerate(cards):
+        x = ML + i * (cw + gap)
+        design = card.get("kind") == "design"
+        edge = ACCENT if design else RULE
+        shp = sl.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y0),
+                                  Inches(cw), Inches(ch))
+        shp.fill.background()
+        shp.line.color.rgb = edge
+        shp.line.width = Pt(0.9 if design else 0.75)
+        if design:
+            shp.line.dash_style = MSO_LINE.DASH
+        shp.shadow.inherit = False
+        line(sl, x, y0, cw, ACCENT if design else TEAL, 4.5)
+
+        tag = tb(sl, x + 0.17, y0 + 0.15, cw - 0.34, 0.24)
+        p = tag.text_frame.paragraphs[0]
+        style(p.add_run(), 9.5, True, ACCENT if design else TEAL,
+              spc=90).text = card["tag"].upper()
+
+        head = tb(sl, x + 0.17, y0 + 0.44, cw - 0.34, 0.56)
+        p = head.text_frame.paragraphs[0]
+        p.line_spacing = 1.0
+        style(p.add_run(), 14.5, True, INK).text = card["head"]
+
+        items = tb(sl, x + 0.17, y0 + 0.98, cw - 0.34, ch - 1.06)
+        tf = items.text_frame
+        used = 0.0
+        for j, it in enumerate(card["items"]):
+            p = para(tf, j == 0)
+            p.line_spacing = 1.12
+            p.space_after = Pt(6)
+            style(p.add_run(), 12.0, False, MUTED).text = "—  "
+            style(p.add_run(), 12.0, False, INK).text = it
+            used += est_lines("—  " + it, 12.0, cw - 0.34) * 12.0 * 1.32 / 72 + 6 / 72
+        if used > ch - 1.02:
+            warnings.append(f"[слайд {s['n']}] карточка «{card['head']}» ~{used:.2f}in "
+                            f"при {ch - 1.02:.2f}in")
+    if s.get("bullets"):
+        bullets(sl, s["bullets"], ML, y0 + ch + 0.24, CW - 0.3, size=14.5, gap=9)
+    footer(sl, s)
+    return sl
+
+
 def slide_shots(prs, s):
     sl = blank(prs)
     header(sl, s)
@@ -581,6 +640,7 @@ RENDER = {
     "metrics_img": slide_metrics_img,
     "img_full": slide_img_full,
     "img_wide": slide_img_wide,
+    "cards": slide_cards,
     "shots": slide_shots,
     "table": slide_table,
     "closing": slide_closing,
@@ -626,7 +686,7 @@ def main():
     # свойства файла
     prs.core_properties.title = "StaffSense — защита проекта (ППРПО)"
     prs.core_properties.author = "Аргенбаев А."
-    prs.core_properties.subject = "18 основных слайдов + 4 резервных, 7 минут"
+    prs.core_properties.subject = "20 основных слайдов + 4 резервных, 7 минут"
     prs.save(OUT)
     print(f"сохранено: {OUT}")
     print(f"слайдов: {len(prs.slides.__iter__.__self__._sldIdLst)}")

@@ -1,24 +1,32 @@
 {
   "errors": [],
   "checks": {
-    "frames": 26,
-    "images_total": 14,
+    "frames": 29,
+    "images_total": 15,
     "images_broken": 0,
     "external_refs": 0,
     "hash_on_load": "",
+    "frames_expected": 29,
+    "design_markers_missing": [],
+    "design_frames": [
+      18,
+      19,
+      20,
+      29
+    ],
     "overflow_frames": 0,
     "overflow": [],
     "after_click": "#2",
     "after_home": "#1",
-    "after_end_of_deck": "#26",
+    "after_end_of_deck": "#29",
     "progress_width": "100%",
-    "after_left": "#25",
-    "after_pageup": "#24",
-    "after_pagedown": "#25",
-    "after_space": "#26",
+    "after_left": "#28",
+    "after_pageup": "#27",
+    "after_pagedown": "#28",
+    "after_space": "#29",
     "notes_visible": true,
     "notes_len": 112,
     "fullscreen": true,
-    "after_end": "#26"
+    "after_end": "#29"
   }
 }

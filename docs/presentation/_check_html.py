@@ -1,11 +1,13 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Проверка HTML-деки в реальном Chrome через CDP.
 
 Что проверяет:
-  * файл открывается без ошибок JS, все 26 кадров на месте;
-  * изображения встроены и загружены (naturalWidth > 0);
+  * файл открывается без ошибок JS, все кадры на месте (число сверяется
+    с _deck_content.py);
+  * изображения встроены и загружены (naturalWidth > 0), внешних ссылок нет;
   * переполнений текста за пределы сцены 1280×720 нет;
   * управление: пробел / → / PageDown / ← / PageUp / Home / End, N — заметки, клик;
+  * на кадрах с проектными решениями стоят пометки «проектное решение» / «макет»;
   * индикатор прогресса растёт.
 
 Скриншоты складываются в _preview_html/.
@@ -16,11 +18,16 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "deliverables"))
+import _deck_content as C  # noqa: E402
 from _cdp import Browser  # noqa: E402
 
 HTML = HERE / "StaffSense_защита.html"
 SHOTS = HERE / "_preview_html"
+
+# Кадры (1-based), где обязательны пометки «проектное решение» / «макет».
+DESIGN_FRAMES = {18: "проектное решение", 19: "проектное решение", 20: "макет"}
 
 
 def key(b, code, key_name=None, vk=None):
@@ -49,6 +56,19 @@ def main():
             "var v=e.getAttribute('src')||e.getAttribute('href')||'';"
             "return /^https?:/i.test(v)}).length")
         report["checks"]["hash_on_load"] = b.eval_js("location.hash")
+        report["checks"]["frames_expected"] = len(C.SLIDES)
+        report["checks"]["design_markers_missing"] = b.eval_js(
+            "(function(){var need=%s,out=[];"
+            "Object.keys(need).forEach(function(k){"
+            "var t=document.querySelectorAll('.slide')[k-1].textContent.toLowerCase();"
+            "if(t.indexOf(need[k])<0)out.push(+k);});return out;})()"
+            % json.dumps({str(k): v for k, v in DESIGN_FRAMES.items()},
+                         ensure_ascii=False))
+        report["checks"]["design_frames"] = b.eval_js(
+            "[].map.call(document.querySelectorAll('.slide'),function(s,i){"
+            "var t=s.textContent.toLowerCase();"
+            "return (t.indexOf('проектное решение')>=0||t.indexOf('макет')>=0)?i+1:0;"
+            "}).filter(Boolean)")
 
         # размеры: активный кадр не должен выходить за сцену и не должен резать текст
         total = report["checks"]["frames"]
